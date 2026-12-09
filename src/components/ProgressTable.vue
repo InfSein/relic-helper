@@ -4,6 +4,10 @@ import type { TableColumn } from 'naive-ui/es/data-table/src/interface'
 import ProgressTableCell from './ProgressTableCell.vue'
 import { XivJobs, XivUnpackedItems, type RelicDataGroup } from '@/assets/data'
 import { useStore } from '@/stores'
+import {
+  applyAutoCollapseForNewlyCollectedStages,
+  getCollectedStageIndices,
+} from '@/tools/stage-guide'
 import { renderTooltip } from '@/utils/ui'
 
 const store = useStore()
@@ -170,12 +174,24 @@ const columns = computed<DataTableColumns<TableRow>>(() => [
             itemId: row.targetItems[jobIndex],
             itemCollected: store.userData.relicProgress[props.relicGroup.id][job] >= row.stageIndex,
             onCollectCheckboxClicked: (rowIndex: number) => {
-              const rowWasChecked = store.userData.relicProgress[props.relicGroup.id][job] >= row.stageIndex
+              const groupId = props.relicGroup.id
+              const prevCollectedStages = getCollectedStageIndices(
+                props.relicGroup,
+                store.userData.relicProgress[groupId],
+              )
+              const rowWasChecked = store.userData.relicProgress[groupId][job] >= row.stageIndex
               if (rowWasChecked) {
-                store.userData.relicProgress[props.relicGroup.id][job] = rowIndex - 1
+                store.userData.relicProgress[groupId][job] = rowIndex - 1
               } else {
-                store.userData.relicProgress[props.relicGroup.id][job] = rowIndex
+                store.userData.relicProgress[groupId][job] = rowIndex
               }
+              // 若操作使某些阶段新达成全收集，则自动折叠对应阶段攻略并持久化
+              applyAutoCollapseForNewlyCollectedStages(
+                store.userData.stageGuideExpanded,
+                props.relicGroup,
+                prevCollectedStages,
+                store.userData.relicProgress[groupId],
+              )
               store.updateUserData()
             }
           }

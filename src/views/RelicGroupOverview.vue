@@ -5,8 +5,15 @@ import ProgressTable from '@/components/ProgressTable.vue'
 import { stageGuideLoaders, summaryLoaders } from '@/assets/contents'
 import { useStore } from '@/stores'
 import DemandSummaryPopover from '@/components/DemandSummaryPopover.vue'
+import {
+  isStageAllCollected,
+  resolveStageGuideExpanded,
+  setStageGuideExpanded,
+  syncInitialAutoCollapsedStages,
+} from '@/tools/stage-guide'
 
 const router = useRouter()
+const store = useStore()
 
 const groupKey = computed(() => {
   return router.currentRoute.value.params.groupKey as RelicRouteKey
@@ -15,9 +22,15 @@ const groupData = computed(() => {
   return relicGroupMapByRtKey[groupKey.value]
 })
 
-watch(groupData, (groupData) => {
-  if (!groupData) {
+watch(groupData, (group) => {
+  if (!group) {
     router.replace('/404')
+    return
+  }
+  const progressData = store.userData.relicProgress[group.id]
+  // 首次访问时将已全收集且尚未记录状态的阶段攻略自动折叠并持久化
+  if (syncInitialAutoCollapsedStages(store.userData.stageGuideExpanded, group, progressData)) {
+    store.updateUserData()
   }
 }, { immediate: true })
 
@@ -36,20 +49,28 @@ const stages = computed(() => {
   }) ?? []
 })
 
-const store = useStore()
-
-const defaultExpandedKeys = computed(() => {
+const isStageExpanded = (stageIndex: number): boolean => {
   const group = groupData.value
-  if (!group) return []
-  const progressData = store.userData.relicProgress[group.id]
-  if (!progressData) return stages.value.map(s => s.key)
-  return stages.value
-    .filter(stage => {
-      return !Object.values(progressData)
-        .every(progress => progress >= stage.index)
-    })
-    .map(stage => stage.key)
-})
+  if (!group) return false
+  const saved = store.userData.stageGuideExpanded[group.id]?.[stageIndex]
+  const allCollected = isStageAllCollected(group, store.userData.relicProgress[group.id], stageIndex)
+  return resolveStageGuideExpanded(saved, allCollected)
+}
+
+const handleStageExpandedChange = (
+  stageIndex: number,
+  stageKey: string,
+  expandedNames: Array<string | number> | string | number | null,
+) => {
+  const group = groupData.value
+  if (!group) return
+  const expanded = Array.isArray(expandedNames)
+    ? expandedNames.includes(stageKey)
+    : expandedNames === stageKey
+  if (setStageGuideExpanded(store.userData.stageGuideExpanded, group.id, stageIndex, expanded)) {
+    store.updateUserData()
+  }
+}
 </script>
 
 <template>
@@ -60,7 +81,13 @@ const defaultExpandedKeys = computed(() => {
     </n-h1>
     <LazyXivMarkdown v-if="summaryLoaders[groupKey]" :loader="summaryLoaders[groupKey]" :skeleton-rows="6" />
     <template v-for="stage in stages" :key="stage.key">
-      <n-collapse v-if="stage.guideLoader" arrow-placement="right" class="n-collapse-fix" :default-expanded-names="defaultExpandedKeys.includes(stage.key) ? [stage.key] : []">
+      <n-collapse
+        v-if="stage.guideLoader"
+        arrow-placement="right"
+        class="n-collapse-fix"
+        :expanded-names="isStageExpanded(stage.index) ? [stage.key] : []"
+        @update:expanded-names="(names) => handleStageExpandedChange(stage.index, stage.key, names)"
+      >
         <n-collapse-item :name="stage.key">
           <template #header>
             <div class="flex items-center gap-2">

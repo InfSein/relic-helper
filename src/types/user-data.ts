@@ -27,6 +27,11 @@ export interface UserData {
    * @struct `relicGroupId` -> (`itemId` -> 勾选时的需求数量)
    */
   demandItemOwned: Record<number, Record<number, number>>
+  /**
+   * 概览页面：各阶段攻略的展开状态（显式记录展开/折叠，未记录时按默认规则）
+   * @struct `relicGroupId` -> (`stageIndex` -> `boolean`，true 表示展开，false 表示折叠)
+   */
+  stageGuideExpanded: Record<number, Record<number, boolean>>
 }
 
 export type UserDataKey = keyof UserData;
@@ -66,6 +71,12 @@ const defaultUserData : UserData = {
       {}
     ])
   ),
+  stageGuideExpanded: Object.fromEntries(
+    Object.values(relicData.relicGroups).map(relicGroup => [
+      relicGroup.id,
+      {}
+    ])
+  ),
 }
 
 export const fixUserData = (userData?: UserData) => {
@@ -85,6 +96,9 @@ export const fixUserData = (userData?: UserData) => {
   userData.demandItemOwned = assignDefaults(
     defaultUserData.demandItemOwned, userData.demandItemOwned || {}
   ) as Record<number, Record<number, number>>
+  userData.stageGuideExpanded = assignDefaults(
+    defaultUserData.stageGuideExpanded, userData.stageGuideExpanded || {}
+  ) as Record<number, Record<number, boolean>>
 
   return userData
 }

@@ -4,8 +4,13 @@ import { useMessage } from 'naive-ui'
 import useClipboard from 'vue-clipboard3'
 import { useDialog } from '@/utils/dialog'
 import MyModal from '@/components/ui/MyModal.vue'
+import { relicData } from '@/assets/data'
 import { useStore } from '@/stores'
 import { encodeProgress, decodeProgress } from '@/tools/progress-codec'
+import {
+  applyAutoCollapseForNewlyCollectedStages,
+  getCollectedStageIndices,
+} from '@/tools/stage-guide'
 import { ContentCopyOutlined, FileDownloadOutlined, ImportExportOutlined } from '@vicons/material'
 
 const showModal = defineModel<boolean>('show', { required: true })
@@ -64,8 +69,25 @@ const handleImport = async () => {
 
     try {
       isImporting.value = true
+      const relicGroups = Object.values(relicData.relicGroups)
+      const prevCollectedByGroup = new Map(
+        relicGroups.map(group => [
+          group.id,
+          getCollectedStageIndices(group, store.userData.relicProgress[group.id]),
+        ])
+      )
       Object.assign(store.userData.relicProgress, parsedData.relicProgress)
       Object.assign(store.userData.relicPreProgress, parsedData.relicPreProgress)
+      // 导入进度后，对新达成全收集的阶段自动折叠并持久化
+      for (const group of relicGroups) {
+        const prevCollected = prevCollectedByGroup.get(group.id) ?? new Set<number>()
+        applyAutoCollapseForNewlyCollectedStages(
+          store.userData.stageGuideExpanded,
+          group,
+          prevCollected,
+          store.userData.relicProgress[group.id],
+        )
+      }
       store.updateUserData()
       message.success('肝武进度导入成功！')
       showModal.value = false

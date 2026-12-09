@@ -6,9 +6,13 @@ import {
 import { RouterView } from 'vue-router'
 import Dialog from './components/ui/Dialog.vue'
 import ProgressImportExportModal from '@/components/ProgressImportExportModal.vue'
-import AppLogo from '@/assets/icons/app-logo.svg?url'
+import AccountView from '@/components/cloud/AccountView.vue'
+import LoginModal, { type LoginModalTab } from '@/components/cloud/LoginModal.vue'
+import CloudSyncModal from '@/components/cloud/CloudSyncModal.vue'
+import AppLogo from '@/assets/icons/app-logo.png'
 import GithubIcon from '@/assets/icons/external/github.svg'
 import useAppMenu from '@/composables/useAppMenu'
+import useCloud from '@/composables/useCloud'
 import { useIsMobile } from '@/composables/useIsMobile'
 import AppInfo from '@/constants/app-info'
 import { useStore } from '@/stores'
@@ -17,10 +21,24 @@ import { registerDialogProvider } from '@/utils/dialog'
 import EorzeaTime from './utils/eorzea-time'
 
 const { menuData, appMenuOptions } = useAppMenu()
+const { refreshUserInfoIfNeeded } = useCloud()
 const store = useStore()
 
 const dialogRef = ref<InstanceType<typeof Dialog> | null>(null)
 const showImportExportModal = ref(false)
+const showLoginModal = ref(false)
+const loginModalTab = ref<LoginModalTab>('login')
+const showCloudSyncModal = ref(false)
+
+const handleOpenLoginModal = (tab: LoginModalTab) => {
+  drawerOpen.value = false
+  loginModalTab.value = tab
+  showLoginModal.value = true
+}
+const handleOpenCloudSyncModal = () => {
+  drawerOpen.value = false
+  showCloudSyncModal.value = true
+}
 
 onMounted(async () => {
   // 注册对话框
@@ -29,6 +47,8 @@ onMounted(async () => {
   } else {
     console.warn('dialogRef is not set, dialog provider will not be registered.')
   }
+  // 已登录时静默刷新 NBB Cloud 账号信息
+  refreshUserInfoIfNeeded()
   await sleep(500)
 })
 
@@ -79,6 +99,17 @@ const appClasses = computed(() => {
     theme.value === 'dark' ? 'theme-dark' : 'theme-light',
   ].join(' ')
 })
+
+// 同步主题类名到根元素，确保挂载在 body 下的弹窗与浮层正确读取深浅色 CSS 变量
+watch(
+  theme,
+  (val) => {
+    const root = document.documentElement
+    root.classList.toggle('theme-dark', val === 'dark')
+    root.classList.toggle('theme-light', val === 'light')
+  },
+  { immediate: true },
+)
 
 // #region 移动端适配（方案 B：汉堡 + 抽屉）
 // 桌面端（≥768px）isMobile 为 false，以下逻辑全部不生效，UI 零改动
@@ -132,6 +163,13 @@ watch(isMobile, (mobile) => {
                   </template>
                   {{ item.title }}
                 </n-tooltip>
+                <template v-if="!isMobile">
+                  <n-divider vertical />
+                  <AccountView
+                    @open-login="handleOpenLoginModal"
+                    @open-cloud-sync="handleOpenCloudSyncModal"
+                  />
+                </template>
               </div>
             </div>
           </n-layout-header>
@@ -176,6 +214,12 @@ watch(isMobile, (mobile) => {
           <!-- 移动端抽屉菜单（方案 B） -->
           <n-drawer v-if="isMobile" v-model:show="drawerOpen" :width="280" placement="left">
             <n-drawer-content title="导航" closable>
+              <AccountView
+                mobile-card
+                @open-login="handleOpenLoginModal"
+                @open-cloud-sync="handleOpenCloudSyncModal"
+              />
+              <n-divider style="margin: 12px 0 8px;" />
               <n-menu
                 v-model:value="menuData.currMenu"
                 :options="appMenuOptions"
@@ -185,6 +229,8 @@ watch(isMobile, (mobile) => {
 
           <Dialog ref="dialogRef" />
           <ProgressImportExportModal v-model:show="showImportExportModal" />
+          <LoginModal v-model:show="showLoginModal" :default-tab="loginModalTab" />
+          <CloudSyncModal v-model:show="showCloudSyncModal" />
         </n-layout>
       </n-message-provider>
     </n-dialog-provider>

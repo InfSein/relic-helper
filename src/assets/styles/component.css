@@ -27,3 +27,20 @@ table.n-table.tiny-table {
 table.n-table tbody tr:hover td {
   background-color: var(--n-th-color-popover);
 }
+
+/* 模态框与卡片标题通用样式 */
+.card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  .title {
+    margin-left: 5px;
+  }
+}
+
+.app-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

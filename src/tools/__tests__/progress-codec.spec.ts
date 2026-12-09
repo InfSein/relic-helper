@@ -23,6 +23,7 @@ const buildUserData = (pick: (stageCount: number, i: number) => number): UserDat
     relicTargetProgress: {},
     relicTargetPreProgress: {},
     demandItemOwned: {},
+    stageGuideExpanded: {},
   }
 }
 
