@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, nextTick, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import { getItemInfo } from '@/tools/item'
 import ItemSpan from './ItemSpan.vue'
@@ -9,6 +10,7 @@ interface Props {
   content?: string
 }
 const props = defineProps<Props>()
+const router = useRouter()
 
 const md = new MarkdownIt({
   html: true,
@@ -21,9 +23,26 @@ const defaultRender = md.renderer.rules.link_open || function (tokens, idx, opti
 }
 
 md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
-  tokens[idx].attrSet('target', '_blank')
-  tokens[idx].attrSet('rel', 'noopener noreferrer')
+  const href = tokens[idx].attrGet('href') || ''
+  // 站内路由链接保留当前页跳转，站外链接新开标签页
+  if (!href.startsWith('/')) {
+    tokens[idx].attrSet('target', '_blank')
+    tokens[idx].attrSet('rel', 'noopener noreferrer')
+  }
   return defaultRender(tokens, idx, options, env, self)
+}
+
+/** 拦截 Markdown 正文中的站内路由链接点击，走前端路由跳转 */
+const handleContentClick = (event: MouseEvent) => {
+  const target = event.target as HTMLElement | null
+  const anchor = target?.closest('a')
+  if (!anchor) return
+  const href = anchor.getAttribute('href')
+  if (!href || !href.startsWith('/') || anchor.getAttribute('target') === '_blank') return
+  // 允许用户按住修饰键在新标签页打开
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+  event.preventDefault()
+  router.push(href)
 }
 
 const isMounted = ref(false)
@@ -129,7 +148,7 @@ watch(() => props.content, () => {
 <template>
   <div class="xiv-markdown">
     <!-- 整体渲染 HTML，保证表格等标签不被截断 -->
-    <div class="md-content" v-html="mdHtml"></div>
+    <div class="md-content" v-html="mdHtml" @click="handleContentClick"></div>
 
     <!-- 利用 Teleport 将组件传送到指定的占位符中 -->
     <!-- 这样做的好处是组件依然在 Vue 的主渲染树中，可以正常继承 provide/inject（如 useMessage） -->
@@ -167,7 +186,8 @@ watch(() => props.content, () => {
 /* 基础间距优化 */
 .xiv-markdown :deep(h1),
 .xiv-markdown :deep(h2),
-.xiv-markdown :deep(h3) {
+.xiv-markdown :deep(h3),
+.xiv-markdown :deep(h4) {
   margin-top: 1.2em;
   margin-bottom: 0.6em;
   font-weight: bold;
@@ -176,6 +196,69 @@ watch(() => props.content, () => {
 .xiv-markdown :deep(ul), .xiv-markdown :deep(ol) {
   padding-left: 1.5em;
   margin-bottom: 0.8em;
+}
+
+.xiv-markdown :deep(ul) {
+  list-style-type: disc;
+}
+
+.xiv-markdown :deep(ol) {
+  list-style-type: decimal;
+}
+
+/* 引用提示块样式 */
+.xiv-markdown :deep(blockquote) {
+  margin: 0.8em 0;
+  padding: 0.6em 1em;
+  border-left: 3px solid var(--app-color-primary);
+  background-color: var(--app-color-background-embedded);
+  border-radius: 0 4px 4px 0;
+}
+
+.xiv-markdown :deep(blockquote > p:last-child) {
+  margin-bottom: 0;
+}
+
+/* 折叠详情块样式（用于收起较长的对照表与清单） */
+.xiv-markdown :deep(details) {
+  margin: 0.8em 0;
+  border: 1px solid var(--app-color-border);
+  border-radius: 6px;
+  background-color: var(--app-color-background-embedded);
+  padding: 0.5em 0.9em;
+}
+
+.xiv-markdown :deep(details > summary) {
+  cursor: pointer;
+  font-weight: bold;
+  user-select: none;
+  list-style: disclosure-closed;
+}
+
+.xiv-markdown :deep(details[open] > summary) {
+  list-style: disclosure-open;
+  margin-bottom: 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+.xiv-markdown :deep(details > :last-child) {
+  margin-bottom: 0;
+}
+
+/* 行内代码与分隔线样式 */
+.xiv-markdown :deep(code) {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background-color: var(--app-color-background-hover);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.xiv-markdown :deep(hr) {
+  border: none;
+  border-top: 1px solid var(--app-color-border);
+  margin: 1em 0;
 }
 
 /* 表格样式支持 */
