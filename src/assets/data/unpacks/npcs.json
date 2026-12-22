@@ -13,6 +13,7 @@
   "1006800": {"id":1006800,"name":["よろず屋","merchant & mender","杂用商人"],"territory":155,"place":63,"coords":{"x":13.28,"y":15.97}},
   "1008907": {"id":1008907,"name":["サハギン族のよろず屋","Sahagin vendor","鱼人族杂用商人"],"territory":138,"place":33,"coords":{"x":16.99,"y":22.44}},
   "1008909": {"id":1008909,"name":["コボルド族のよろず屋","kobold vendor","地灵族杂用商人"],"territory":180,"place":350,"coords":{"x":21.65,"y":17.83}},
+  "1011201": {"id":1011201,"name":["素材屋 パドゥビレ","Pasdevillet","帕德维莱"],"territory":419,"place":2301,"coords":{"x":7.33,"y":10.71}},
   "1012227": {"id":1012227,"name":["サビーナ","Sabina","赛维娜"],"territory":478,"place":2082,"coords":{"x":5.71,"y":5.37}},
   "1012229": {"id":1012229,"name":["特殊品交換窓口","splendors vendor","特殊商品兑换员"],"territory":478,"place":2082,"coords":{"x":5.73,"y":7.24}},
   "1016093": {"id":1016093,"name":["商人のルナバヌ","Luna Vanu","商人鲁纳瓦努"],"territory":401,"place":2100,"coords":{"x":7.04,"y":14.28}},

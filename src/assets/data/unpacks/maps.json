@@ -443,6 +443,16 @@
       }
     ]
   },
+  "2301": {
+    "regionId": 25,
+    "zoneId": 512,
+    "placeId": 2301,
+    "weatherRate": 48,
+    "mapId": 219,
+    "mapSrc": "r2t2",
+    "sizeFactor": 200,
+    "aetherytes": []
+  },
   "2403": {
     "regionId": 2400,
     "zoneId": 4137,

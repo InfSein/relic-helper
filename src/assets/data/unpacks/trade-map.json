@@ -35,6 +35,12 @@
     "costCount": 1,
     "npc": 1005569
   },
+  "5489": {
+    "receiveCount": 3,
+    "costId": 21078,
+    "costCount": 1,
+    "npc": 1008909
+  },
   "6267": {
     "receiveCount": 1,
     "costId": 28,
