@@ -14,7 +14,7 @@ export const XivUnpackedGatheringItems = JsonXivUnpackedGatheringItems as Record
   star: number
   /**
    * 采集点类型I
-   * * 0=采掘,1=碎石,2=采伐,3=割草
+   * * 0=采掘,1=碎石,2=采伐,3=割草,4=刺鱼,5=垂钓
    */
   type: number
   /**
@@ -127,6 +127,8 @@ export interface XivUnpackedItem {
   p: string
   bpm: number[][]
   apm: any[][]
+  /** 物理自动攻击 [NQ数值, HQ加成] */
+  aa?: number[]
   // 允许扩展
   [key: string]: any
 
@@ -141,6 +143,8 @@ export interface XivUnpackedMap {
   weatherRate: number
   mapId: number
   mapSrc: string
+  /** 地图缩放系数（标准野外为 100，主城多为 200，室内多为 400） */
+  sizeFactor?: number
   aetherytes: {
     placeId: number
     x: number
@@ -159,6 +163,7 @@ export const XivUnpackedPlaceNames = JsonXivUnpackedPlaceNames as Record<number,
 
 import JsonXivUnpackedRecipes from './unpacks/recipes.json'
 export interface XivUnpackedRecipe {
+  num: number
   id: number
   clv: number
   star: number
@@ -189,10 +194,34 @@ export interface ItemTradeInfo {
   cost2Count?: number
   cost3Id?: number
   cost3Count?: number
+  npc?: number
   tradeAlter?: ItemTradeInfo
 }
 import JsonXivUnpackedTradeMap from './unpacks/trade-map.json'
 export const XivUnpackedTradeMap = JsonXivUnpackedTradeMap as Record<number, ItemTradeInfo>
+
+export interface ItemGilShopInfo {
+  receiveCount: number
+  costId: number
+  costCount: number
+  npc?: number
+}
+import JsonXivUnpackedGilShops from './unpacks/gil-shops.json'
+export const XivUnpackedGilShops = JsonXivUnpackedGilShops as Record<number, ItemGilShopInfo>
+
+export interface XivUnpackedNpc {
+  id: number
+  /** [日文, 英文, 中文] */
+  name: string[]
+  territory: number
+  place: number
+  coords: {
+    x: number
+    y: number
+  }
+}
+import JsonXivUnpackedNpcs from './unpacks/npcs.json'
+export const XivUnpackedNpcs = JsonXivUnpackedNpcs as Record<number, XivUnpackedNpc>
 // #endregion
 
 // #region Other

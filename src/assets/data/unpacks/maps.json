@@ -1,18 +1,13 @@
 {
-  "29": {
+  "28": {
     "regionId": 22,
     "zoneId": 500,
-    "placeId": 29,
-    "weatherRate": 15,
-    "mapId": 12,
-    "mapSrc": "s1t2",
-    "aetherytes": [
-      {
-        "placeId": 29,
-        "x": 9.61,
-        "y": 11.24
-      }
-    ]
+    "placeId": 28,
+    "weatherRate": 14,
+    "mapId": 11,
+    "mapSrc": "s1t1",
+    "sizeFactor": 200,
+    "aetherytes": []
   },
   "30": {
     "regionId": 22,
@@ -21,26 +16,12 @@
     "weatherRate": 16,
     "mapId": 15,
     "mapSrc": "s1f1",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 184,
         "x": 26.12,
         "y": 16.35
-      }
-    ]
-  },
-  "31": {
-    "regionId": 22,
-    "zoneId": 502,
-    "placeId": 31,
-    "weatherRate": 17,
-    "mapId": 16,
-    "mapSrc": "s1f2",
-    "aetherytes": [
-      {
-        "placeId": 337,
-        "x": 24.62,
-        "y": 34.97
       }
     ]
   },
@@ -51,6 +32,7 @@
     "weatherRate": 18,
     "mapId": 17,
     "mapSrc": "s1f3",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 206,
@@ -71,6 +53,7 @@
     "weatherRate": 19,
     "mapId": 18,
     "mapSrc": "s1f4",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 218,
@@ -91,6 +74,7 @@
     "weatherRate": 20,
     "mapId": 19,
     "mapSrc": "s1f5",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 239,
@@ -106,6 +90,7 @@
     "weatherRate": 7,
     "mapId": 13,
     "mapSrc": "w1t1",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 40,
@@ -114,6 +99,16 @@
       }
     ]
   },
+  "41": {
+    "regionId": 24,
+    "zoneId": 504,
+    "placeId": 41,
+    "weatherRate": 8,
+    "mapId": 14,
+    "mapSrc": "w1t2",
+    "sizeFactor": 200,
+    "aetherytes": []
+  },
   "42": {
     "regionId": 24,
     "zoneId": 505,
@@ -121,6 +116,7 @@
     "weatherRate": 9,
     "mapId": 20,
     "mapSrc": "w1f1",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 271,
@@ -136,6 +132,7 @@
     "weatherRate": 10,
     "mapId": 21,
     "mapSrc": "w1f2",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 290,
@@ -151,6 +148,7 @@
     "weatherRate": 11,
     "mapId": 22,
     "mapSrc": "w1f3",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 300,
@@ -166,6 +164,7 @@
     "weatherRate": 12,
     "mapId": 23,
     "mapSrc": "w1f4",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 313,
@@ -186,6 +185,7 @@
     "weatherRate": 13,
     "mapId": 24,
     "mapSrc": "w1f5",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 325,
@@ -206,6 +206,7 @@
     "weatherRate": 1,
     "mapId": 2,
     "mapSrc": "f1t1",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 52,
@@ -221,6 +222,7 @@
     "weatherRate": 3,
     "mapId": 4,
     "mapSrc": "f1f1",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 94,
@@ -236,6 +238,7 @@
     "weatherRate": 4,
     "mapId": 5,
     "mapSrc": "f1f2",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 107,
@@ -251,6 +254,7 @@
     "weatherRate": 5,
     "mapId": 6,
     "mapSrc": "f1f3",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 129,
@@ -271,6 +275,7 @@
     "weatherRate": 6,
     "mapId": 7,
     "mapSrc": "f1f4",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 140,
@@ -286,6 +291,7 @@
     "weatherRate": 21,
     "mapId": 53,
     "mapSrc": "r1f1",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 388,
@@ -301,6 +307,7 @@
     "weatherRate": 22,
     "mapId": 25,
     "mapSrc": "l1f1",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 411,
@@ -316,41 +323,12 @@
     "weatherRate": 24,
     "mapId": 30,
     "mapSrc": "s1f6",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 237,
         "x": 19.16,
         "y": 17.24
-      }
-    ]
-  },
-  "358": {
-    "regionId": 22,
-    "zoneId": 501,
-    "placeId": 358,
-    "weatherRate": 29,
-    "mapId": 51,
-    "mapSrc": "s1p1",
-    "aetherytes": [
-      {
-        "placeId": 358,
-        "x": 5.02,
-        "y": 5.84
-      }
-    ]
-  },
-  "1484": {
-    "regionId": 24,
-    "zoneId": 503,
-    "placeId": 1484,
-    "weatherRate": 0,
-    "mapId": 196,
-    "mapSrc": "w1eb",
-    "aetherytes": [
-      {
-        "placeId": 1484,
-        "x": 6.13,
-        "y": 6.12
       }
     ]
   },
@@ -361,6 +339,7 @@
     "weatherRate": 50,
     "mapId": 212,
     "mapSrc": "d2f1",
+    "sizeFactor": 95,
     "aetherytes": [
       {
         "placeId": 2018,
@@ -374,15 +353,6 @@
       }
     ]
   },
-  "2001": {
-    "regionId": 498,
-    "zoneId": 511,
-    "placeId": 2001,
-    "weatherRate": 51,
-    "mapId": 213,
-    "mapSrc": "d2f2",
-    "aetherytes": []
-  },
   "2002": {
     "regionId": 498,
     "zoneId": 511,
@@ -390,6 +360,7 @@
     "weatherRate": 52,
     "mapId": 214,
     "mapSrc": "d2f3",
+    "sizeFactor": 95,
     "aetherytes": [
       {
         "placeId": 2042,
@@ -410,6 +381,7 @@
     "weatherRate": 55,
     "mapId": 257,
     "mapSrc": "d2t1",
+    "sizeFactor": 400,
     "aetherytes": [
       {
         "placeId": 2082,
@@ -425,6 +397,7 @@
     "weatherRate": 53,
     "mapId": 215,
     "mapSrc": "a2f1",
+    "sizeFactor": 95,
     "aetherytes": [
       {
         "placeId": 2116,
@@ -445,26 +418,12 @@
     "weatherRate": 54,
     "mapId": 216,
     "mapSrc": "a2f2",
+    "sizeFactor": 95,
     "aetherytes": [
       {
         "placeId": 2131,
         "x": 8.12,
         "y": 10.57
-      }
-    ]
-  },
-  "2200": {
-    "regionId": 25,
-    "zoneId": 508,
-    "placeId": 2200,
-    "weatherRate": 49,
-    "mapId": 211,
-    "mapSrc": "r2f1",
-    "aetherytes": [
-      {
-        "placeId": 2204,
-        "x": 32.06,
-        "y": 36.76
       }
     ]
   },
@@ -475,6 +434,7 @@
     "weatherRate": 47,
     "mapId": 218,
     "mapSrc": "r2t1",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 2300,
@@ -490,6 +450,7 @@
     "weatherRate": 78,
     "mapId": 366,
     "mapSrc": "g3t1",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 2403,
@@ -505,111 +466,12 @@
     "weatherRate": 82,
     "mapId": 370,
     "mapSrc": "e3t1",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 2404,
         "x": 12.19,
         "y": 10.51
-      }
-    ]
-  },
-  "2406": {
-    "regionId": 2400,
-    "zoneId": 514,
-    "placeId": 2406,
-    "weatherRate": 79,
-    "mapId": 367,
-    "mapSrc": "g3f1",
-    "aetherytes": [
-      {
-        "placeId": 2613,
-        "x": 8.91,
-        "y": 11.31
-      },
-      {
-        "placeId": 2634,
-        "x": 29.83,
-        "y": 26.42
-      }
-    ]
-  },
-  "2407": {
-    "regionId": 2400,
-    "zoneId": 514,
-    "placeId": 2407,
-    "weatherRate": 80,
-    "mapId": 368,
-    "mapSrc": "g3f2",
-    "aetherytes": [
-      {
-        "placeId": 2646,
-        "x": 23.72,
-        "y": 6.51
-      },
-      {
-        "placeId": 2660,
-        "x": 16.07,
-        "y": 36.43
-      }
-    ]
-  },
-  "2408": {
-    "regionId": 2400,
-    "zoneId": 514,
-    "placeId": 2408,
-    "weatherRate": 81,
-    "mapId": 369,
-    "mapSrc": "g3f3",
-    "aetherytes": [
-      {
-        "placeId": 2670,
-        "x": 8.47,
-        "y": 21.12
-      },
-      {
-        "placeId": 2693,
-        "x": 33.83,
-        "y": 34.53
-      }
-    ]
-  },
-  "2409": {
-    "regionId": 2401,
-    "zoneId": 515,
-    "placeId": 2409,
-    "weatherRate": 83,
-    "mapId": 371,
-    "mapSrc": "e3f1",
-    "aetherytes": [
-      {
-        "placeId": 2769,
-        "x": 28.71,
-        "y": 16.25
-      },
-      {
-        "placeId": 2773,
-        "x": 23.26,
-        "y": 9.81
-      }
-    ]
-  },
-  "2410": {
-    "regionId": 2401,
-    "zoneId": 515,
-    "placeId": 2410,
-    "weatherRate": 84,
-    "mapId": 354,
-    "mapSrc": "e3f2",
-    "aetherytes": [
-      {
-        "placeId": 2793,
-        "x": 30.17,
-        "y": 19.68
-      },
-      {
-        "placeId": 2805,
-        "x": 26.4,
-        "y": 13.41
       }
     ]
   },
@@ -620,6 +482,7 @@
     "weatherRate": 85,
     "mapId": 372,
     "mapSrc": "e3f3",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 2814,
@@ -638,6 +501,16 @@
       }
     ]
   },
+  "2530": {
+    "regionId": 2405,
+    "zoneId": 0,
+    "placeId": 2530,
+    "weatherRate": 96,
+    "mapId": 484,
+    "mapSrc": "z3fc",
+    "sizeFactor": 100,
+    "aetherytes": []
+  },
   "2813": {
     "regionId": 2401,
     "zoneId": 515,
@@ -645,11 +518,12 @@
     "weatherRate": 84,
     "mapId": 463,
     "mapSrc": "e3ec",
+    "sizeFactor": 400,
     "aetherytes": [
       {
         "placeId": 2813,
-        "x": 7.55,
-        "y": 6.68
+        "x": 7.44,
+        "y": 6.51
       }
     ]
   },
@@ -660,6 +534,7 @@
     "weatherRate": 112,
     "mapId": 497,
     "mapSrc": "n4t1",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 2951,
@@ -675,146 +550,12 @@
     "weatherRate": 113,
     "mapId": 498,
     "mapSrc": "n4t2",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 2952,
         "x": 11.26,
         "y": 11.21
-      }
-    ]
-  },
-  "2953": {
-    "regionId": 2950,
-    "zoneId": 518,
-    "placeId": 2953,
-    "weatherRate": 106,
-    "mapId": 491,
-    "mapSrc": "n4f1",
-    "aetherytes": [
-      {
-        "placeId": 3044,
-        "x": 36.59,
-        "y": 20.92
-      },
-      {
-        "placeId": 3057,
-        "x": 6.81,
-        "y": 16.92
-      }
-    ]
-  },
-  "2954": {
-    "regionId": 2950,
-    "zoneId": 518,
-    "placeId": 2954,
-    "weatherRate": 107,
-    "mapId": 492,
-    "mapSrc": "n4f2",
-    "aetherytes": [
-      {
-        "placeId": 3075,
-        "x": 34.87,
-        "y": 27.29
-      },
-      {
-        "placeId": 3094,
-        "x": 16.62,
-        "y": 29.23
-      },
-      {
-        "placeId": 3105,
-        "x": 12.97,
-        "y": 9.01
-      }
-    ]
-  },
-  "2955": {
-    "regionId": 2950,
-    "zoneId": 518,
-    "placeId": 2955,
-    "weatherRate": 108,
-    "mapId": 493,
-    "mapSrc": "n4f3",
-    "aetherytes": [
-      {
-        "placeId": 3122,
-        "x": 26.42,
-        "y": 17.02
-      },
-      {
-        "placeId": 3135,
-        "x": 11.27,
-        "y": 17.24
-      },
-      {
-        "placeId": 3129,
-        "x": 29.49,
-        "y": 27.67
-      }
-    ]
-  },
-  "2956": {
-    "regionId": 2950,
-    "zoneId": 518,
-    "placeId": 2956,
-    "weatherRate": 109,
-    "mapId": 494,
-    "mapSrc": "n4f4",
-    "aetherytes": [
-      {
-        "placeId": 3147,
-        "x": 14.61,
-        "y": 31.73
-      },
-      {
-        "placeId": 3156,
-        "x": 20.06,
-        "y": 4.34
-      },
-      {
-        "placeId": 3157,
-        "x": 29.13,
-        "y": 7.75
-      }
-    ]
-  },
-  "2957": {
-    "regionId": 2950,
-    "zoneId": 518,
-    "placeId": 2957,
-    "weatherRate": 110,
-    "mapId": 495,
-    "mapSrc": "n4f5",
-    "aetherytes": [
-      {
-        "placeId": 3170,
-        "x": 19.44,
-        "y": 27.45
-      },
-      {
-        "placeId": 3179,
-        "x": 29.13,
-        "y": 17.62
-      }
-    ]
-  },
-  "2958": {
-    "regionId": 2950,
-    "zoneId": 518,
-    "placeId": 2958,
-    "weatherRate": 111,
-    "mapId": 496,
-    "mapSrc": "n4f6",
-    "aetherytes": [
-      {
-        "placeId": 3195,
-        "x": 32.73,
-        "y": 17.52
-      },
-      {
-        "placeId": 3205,
-        "x": 18.66,
-        "y": 25.86
       }
     ]
   },
@@ -825,6 +566,7 @@
     "weatherRate": 137,
     "mapId": 693,
     "mapSrc": "k5t1",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 3706,
@@ -840,151 +582,12 @@
     "weatherRate": 138,
     "mapId": 694,
     "mapSrc": "m5t1",
+    "sizeFactor": 200,
     "aetherytes": [
       {
         "placeId": 3707,
         "x": 11.77,
         "y": 10.68
-      }
-    ]
-  },
-  "3708": {
-    "regionId": 3702,
-    "zoneId": 3740,
-    "placeId": 3708,
-    "weatherRate": 131,
-    "mapId": 695,
-    "mapSrc": "k5f1",
-    "aetherytes": [
-      {
-        "placeId": 3833,
-        "x": 30.37,
-        "y": 11.91
-      },
-      {
-        "placeId": 3850,
-        "x": 21.66,
-        "y": 20.52
-      },
-      {
-        "placeId": 3852,
-        "x": 6.89,
-        "y": 27.55
-      }
-    ]
-  },
-  "3709": {
-    "regionId": 3703,
-    "zoneId": 3741,
-    "placeId": 3709,
-    "weatherRate": 132,
-    "mapId": 696,
-    "mapSrc": "m5f1",
-    "aetherytes": [
-      {
-        "placeId": 3880,
-        "x": 25.42,
-        "y": 34.07
-      },
-      {
-        "placeId": 3886,
-        "x": 10.97,
-        "y": 22.22
-      },
-      {
-        "placeId": 3894,
-        "x": 29.59,
-        "y": 16.56
-      }
-    ]
-  },
-  "3710": {
-    "regionId": 3703,
-    "zoneId": 4138,
-    "placeId": 3710,
-    "weatherRate": 133,
-    "mapId": 697,
-    "mapSrc": "m5f2",
-    "aetherytes": [
-      {
-        "placeId": 3903,
-        "x": 13.33,
-        "y": 31.11
-      },
-      {
-        "placeId": 3915,
-        "x": 31.87,
-        "y": 17.92
-      }
-    ]
-  },
-  "3711": {
-    "regionId": 3704,
-    "zoneId": 3742,
-    "placeId": 3711,
-    "weatherRate": 135,
-    "mapId": 698,
-    "mapSrc": "u5f1",
-    "aetherytes": [
-      {
-        "placeId": 3949,
-        "x": 10.15,
-        "y": 34.51
-      },
-      {
-        "placeId": 3966,
-        "x": 21.48,
-        "y": 11.23
-      }
-    ]
-  },
-  "3712": {
-    "regionId": 3704,
-    "zoneId": 3742,
-    "placeId": 3712,
-    "weatherRate": 136,
-    "mapId": 699,
-    "mapSrc": "u5f2",
-    "aetherytes": [
-      {
-        "placeId": 3973,
-        "x": 10.61,
-        "y": 26.83
-      },
-      {
-        "placeId": 3978,
-        "x": 22.72,
-        "y": 8.31
-      },
-      {
-        "placeId": 3983,
-        "x": 31.33,
-        "y": 28.13
-      }
-    ]
-  },
-  "3713": {
-    "regionId": 3705,
-    "zoneId": 3743,
-    "placeId": 3713,
-    "weatherRate": 134,
-    "mapId": 700,
-    "mapSrc": "n5f1",
-    "aetherytes": [
-      {
-        "placeId": 3928,
-        "x": 24.66,
-        "y": 24.02
-      },
-      {
-        "placeId": 3929,
-        "x": 8.81,
-        "y": 32.35
-      },
-      {
-        "placeId": 3938,
-        "x": 10.87,
-        "y": 17.06
       }
     ]
   },
@@ -995,11 +598,12 @@
     "weatherRate": 163,
     "mapId": 856,
     "mapSrc": "x6t1",
+    "sizeFactor": 180,
     "aetherytes": [
       {
         "placeId": 4503,
         "x": 12.39,
-        "y": 15.19
+        "y": 14.19
       }
     ]
   },
@@ -1010,11 +614,12 @@
     "weatherRate": 159,
     "mapId": 855,
     "mapSrc": "y6t1",
+    "sizeFactor": 180,
     "aetherytes": [
       {
         "placeId": 4504,
-        "x": 13.46,
-        "y": 10.35
+        "x": 12.9,
+        "y": 11.13
       }
     ]
   },
@@ -1025,6 +630,7 @@
     "weatherRate": 160,
     "mapId": 857,
     "mapSrc": "y6f1",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 4550,
@@ -1045,6 +651,7 @@
     "weatherRate": 161,
     "mapId": 858,
     "mapSrc": "y6f2",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 4582,
@@ -1063,8 +670,8 @@
       },
       {
         "placeId": 4595,
-        "x": 37.3,
-        "y": 16.8
+        "x": 37.28,
+        "y": 16.78
       }
     ]
   },
@@ -1075,6 +682,7 @@
     "weatherRate": 162,
     "mapId": 859,
     "mapSrc": "y6f3",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 4614,
@@ -1095,6 +703,7 @@
     "weatherRate": 164,
     "mapId": 860,
     "mapSrc": "x6f1",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 4659,
@@ -1120,6 +729,7 @@
     "weatherRate": 165,
     "mapId": 861,
     "mapSrc": "x6f2",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 4678,
@@ -1145,6 +755,7 @@
     "weatherRate": 166,
     "mapId": 862,
     "mapSrc": "x6f3",
+    "sizeFactor": 100,
     "aetherytes": [
       {
         "placeId": 4700,
@@ -1162,5 +773,35 @@
         "y": 13.55
       }
     ]
+  },
+  "4754": {
+    "regionId": 23,
+    "zoneId": 507,
+    "placeId": 4754,
+    "weatherRate": 27,
+    "mapId": 956,
+    "mapSrc": "f1ec",
+    "sizeFactor": 400,
+    "aetherytes": []
+  },
+  "4757": {
+    "regionId": 2405,
+    "zoneId": 519,
+    "placeId": 4757,
+    "weatherRate": 0,
+    "mapId": 1025,
+    "mapSrc": "o6e1",
+    "sizeFactor": 400,
+    "aetherytes": []
+  },
+  "5551": {
+    "regionId": 3704,
+    "zoneId": 3742,
+    "placeId": 5551,
+    "weatherRate": 172,
+    "mapId": 1246,
+    "mapSrc": "c1w4",
+    "sizeFactor": 100,
+    "aetherytes": []
   }
 }

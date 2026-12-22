@@ -14,6 +14,7 @@ const SCALEPOWDER = 30273 // 萨维奈灵鳞粉：250 诗学兑换 1 个
 const ARCANITE = 47750 // 新月矿石：500 数理兑换 1 个
 const PEISTE_LEATHER = 5284 // 毒蜥蜴革：可制作
 const ASTRAL_NODULE = 13575 // 星极水晶：非点数兑换、不可制作
+const PNEUMITE = 16933 // 神秘结晶：顶层为军票兑换，备选(tradeAlter)为 100 诗学兑换
 
 const JOB_A = 101
 const JOB_B = 102
@@ -115,6 +116,20 @@ describe('calcRelicDemand', () => {
 
     const powder = result.tomestoneItems.find(i => i.itemId === SCALEPOWDER)!
     expect(powder.tradeDetails).toMatchObject({ costId: 28, costCount: 250, receiveCount: 1, totalTomestonesNeeded: 500 })
+  })
+
+  it('能沿 tradeAlter 链识别位于备选方案中的神典石兑换道具', () => {
+    const group = makeGroup({
+      stage_reqs: [[[PNEUMITE, 3]], [], []],
+    })
+    const result = calcRelicDemand(group, {}, -1, { [JOB_A]: 0 }, -1)
+    expect(result.tomestoneItems).toHaveLength(1)
+    expect(result.tomestoneItems[0].tradeDetails).toMatchObject({
+      costId: 28,
+      costCount: 100,
+      receiveCount: 1,
+      totalTomestonesNeeded: 300,
+    })
   })
 })
 

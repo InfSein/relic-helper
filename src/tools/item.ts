@@ -27,7 +27,7 @@ const phItem : XivUnpackedItem = {
   mkc: -1,
   rids: [], ilv: -1, sc: 0, so: 0, hqable: false, rarity: 0,
   dye: 0, act: 0, tradable: false, collectable: false, reduce: false,
-  elv: 0, ms: 0, bpm: [], spm: [],
+  elv: 0, ms: 0, bpm: [], spm: [], aa: undefined,
   jobs: 0, jd: false, p: '', apm: []
 }
 
@@ -48,7 +48,9 @@ import {
   XivUnpackedTerritories,
   XivItemTypes,
   XivUnpackedTradeMap,
+  XivUnpackedGilShops,
   type ItemTradeInfo,
+  type ItemGilShopInfo,
 } from '@/assets/data'
 import {
   XivMaps, type XivMapAetheryteInfo,
@@ -98,6 +100,8 @@ export interface ItemInfo {
   patch: string
   /** 物品品级 */
   itemLevel: number
+  /** 装备等级 (elv) */
+  equipLevel: number
   name_zh: string
   name_en: string
   name_ja: string
@@ -134,6 +138,14 @@ export interface ItemInfo {
    */
   attrsProvided: number[][]
   /**
+   * 武器物理自动攻击，常见于武器和主工具。
+   *
+   * 内部数组长度一般为2，分别代表：
+   * * (index)`0`: NQ道具的物理自动攻击
+   * * (index)`1`: HQ道具的物理自动攻击，如果道具没有HQ这里会是0
+   */
+  autoAttack?: number[]
+  /**
    * 物品使用后会提供的临时属性，常见于食物爆发药。
    *
    * 内部数组长度一般为6，分别代表：
@@ -164,6 +176,8 @@ export interface ItemInfo {
     jobId: number,
     /** 配方ID */
     recipeId: number,
+    /** 配方顺序号 */
+    recipeOrder: number,
     /** 制作等级 */
     craftLevel: number,
     /** 产量 (一次制作可以获得几个成品) */
@@ -233,6 +247,8 @@ export interface ItemInfo {
   isAethersand: boolean,
   isFishingItem: boolean,
   tradeInfo: ItemTradeInfo | undefined,
+  /** NPC 商店购买信息 */
+  gilShopInfo?: ItemGilShopInfo,
   collectInfo?: {
     levelMin: number,
     levelMax: number,
@@ -285,6 +301,7 @@ export const getItemInfo = (item: `${number}` | number | CalculatedItem) => {
   }
   itemInfo.sortOrder = _item.so
   itemInfo.itemLevel = _item.ilv
+  itemInfo.equipLevel = _item.elv ?? 1
   itemInfo.name_ja = _item.name[0]
   itemInfo.name_en = _item.name[1]
   itemInfo.name_zh = _item.name[2]
@@ -292,7 +309,7 @@ export const getItemInfo = (item: `${number}` | number | CalculatedItem) => {
   itemInfo.descEN = _item.desc[1]
   itemInfo.descZH = _item.desc[2]
   itemInfo.classJobId = _item.jobs
-  itemInfo.patch = _item.p || '7.3'
+  itemInfo.patch = _item.p || '???'
   itemInfo.hqable = _item.hqable
   itemInfo.tradable = _item.tradable && !_item.collectable
   itemInfo.collectable = _item.collectable
@@ -320,10 +337,17 @@ export const getItemInfo = (item: `${number}` | number | CalculatedItem) => {
       const attr = []
       attr.push(sp[0])
       attr.push(sp[1])
-      const hqAttr = (sp.length > 2 && sp[2]) ? sp[1] + sp[2] : 0
+      const hqAttr = (sp.length > 2 && _item.hqable) ? sp[1] + sp[2] : 0
       attr.push(hqAttr)
       itemInfo.attrsProvided.push(attr)
     })
+  }
+  if (_item.aa?.length) {
+    const nqVal = _item.aa[0]
+    const hqVal = (_item.aa.length > 1 && _item.hqable)
+      ? Number((nqVal + _item.aa[1]).toFixed(2))
+      : 0
+    itemInfo.autoAttack = [nqVal, hqVal]
   }
   itemInfo.tempAttrsProvided = _item.apm
 
@@ -336,22 +360,26 @@ export const getItemInfo = (item: `${number}` | number | CalculatedItem) => {
   // * 组装物品采集信息
   const gatherData = XivUnpackedGatheringItems[itemID]
   if (gatherData) {
-    const gatherJob = gatherData.type <= 1 ? 16 /*采矿*/ : 17 /*园艺*/
+    let gatherJob = 0
     let gntype_zh = '???', gntype_en = '???', gntype_ja = '???'
     switch (gatherData.type) {
-      case 0: gntype_zh = '矿脉'; gntype_en = 'mineral deposit'; gntype_ja = '採掘'; break
-      case 1: gntype_zh = '石场'; gntype_en = 'rocky outcrop'; gntype_ja = '砕岩'; break
-      case 2: gntype_zh = '良材'; gntype_en = 'mature tree'; gntype_ja = '伐採'; break
-      case 3: gntype_zh = '草场'; gntype_en = 'lush vegetation'; gntype_ja = '草刈'; break
+      case 0: gatherJob = 16; gntype_zh = '矿脉'; gntype_en = 'mineral deposit'; gntype_ja = '採掘'; break
+      case 1: gatherJob = 16; gntype_zh = '石场'; gntype_en = 'rocky outcrop'; gntype_ja = '砕岩'; break
+      case 2: gatherJob = 17; gntype_zh = '良材'; gntype_en = 'mature tree'; gntype_ja = '伐採'; break
+      case 3: gatherJob = 17; gntype_zh = '草场'; gntype_en = 'lush vegetation'; gntype_ja = '草刈'; break
+      case 4: gatherJob = 18; gntype_zh = '刺鱼'; gntype_en = 'spearfishing'; gntype_ja = '刺突漁'; break
+      case 5: gatherJob = 18; gntype_zh = '垂钓'; gntype_en = 'fishing'; gntype_ja = '釣り'; break
     }
     const nodeLevel = gatherData.pointLevel
-    gntype_zh = nodeLevel + '级' + '★'.repeat(gatherData.star) + gntype_zh
-    gntype_en = 'Lv ' + nodeLevel + '★'.repeat(gatherData.star) + ' ' + gntype_en
-    gntype_ja = 'レベル' + nodeLevel + '★'.repeat(gatherData.star) + gntype_ja
+    if (gatherData.type <= 3) { // 钓鱼的场地等级好像有点问题，先不显示
+      gntype_zh = nodeLevel + '级' + '★'.repeat(gatherData.star) + gntype_zh
+      gntype_en = 'Lv ' + nodeLevel + '★'.repeat(gatherData.star) + ' ' + gntype_en
+      gntype_ja = 'レベル' + nodeLevel + '★'.repeat(gatherData.star) + gntype_ja
+    }
     const territoryID = gatherData.territory
-    if (territoryID && XivUnpackedTerritories[territoryID]) {
-      const territoryData = XivUnpackedTerritories[territoryID]
-      const placeID = territoryData[2]
+    // 优先通过 territory 表映射地点 ID；若 territory.json 尚未包含该区域则回退至采集条目自带的 place 字段
+    const placeID = (territoryID && XivUnpackedTerritories[territoryID]?.[2]) || gatherData.place
+    if (placeID) {
       const gatherPlaceData = XivUnpackedPlaceNames[placeID]
       if (gatherPlaceData) {
         const posX = Number(gatherData!.coords!.x)
@@ -434,6 +462,7 @@ export const getItemInfo = (item: `${number}` | number | CalculatedItem) => {
       itemInfo.craftInfo = {
         jobId: recipe.job + 8, // 解包配方的jobId是从0开始
         recipeId: recipeID,
+        recipeOrder: recipe.num,
         craftLevel: recipe.clv,
         yields: recipe.yields,
         starCount: recipe.star,
@@ -460,13 +489,19 @@ export const getItemInfo = (item: `${number}` | number | CalculatedItem) => {
   itemInfo.isCrystal = itemInfo.uiTypeId === 59
   itemInfo.isAethersand = itemInfo.name_en.endsWith('Aethersand')
 
+  // * 组装物品兑换信息
+  itemInfo.tradeInfo = XivUnpackedTradeMap[itemInfo.id]
+
+  // * 组装物品NPC商店购买信息与售价
+  const gilShop = XivUnpackedGilShops[itemInfo.id]
+  if (gilShop) {
+    itemInfo.gilShopInfo = gilShop
+  }
+
   // * 处理物品是钓鱼采集品的场合
   // 目前也没有数据，给个标识让人去饿猫鱼糕找吧！
   // 如果可以兑换，那一般不是钓鱼采集品(例如 [44174]ロイヤルロブスター)
   itemInfo.isFishingItem = !itemInfo.tradeInfo && itemType === 47
-
-  // * 组装物品兑换信息
-  itemInfo.tradeInfo = XivUnpackedTradeMap[itemInfo.id]
 
   // * 组装完毕，返回结果
   return itemInfo
