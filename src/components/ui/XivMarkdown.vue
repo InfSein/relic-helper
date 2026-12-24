@@ -3,7 +3,9 @@ import { computed, onMounted, ref, nextTick, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import { getItemInfo } from '@/tools/item'
+import { extractJobTags, JOB_TAG_PATTERN } from '@/tools/job'
 import ItemSpan from './ItemSpan.vue'
+import JobSpan from './JobSpan.vue'
 import LocationSpan from './map/LocationSpan.vue'
 
 interface Props {
@@ -90,12 +92,24 @@ const locTasks = computed(() => {
 })
 
 /**
+ * 提取所有需渲染的职业及占位符 ID
+ */
+const jobTasks = computed(() => {
+  if (!props.content) return []
+  return extractJobTags(props.content).map((task, index) => ({
+    ...task,
+    uid: `xiv-md-job-${componentId}-${renderCount.value}-${index}`
+  }))
+})
+
+/**
  * 将 Markdown 渲染为带占位符的 HTML
  */
 const mdHtml = computed(() => {
   if (!props.content) return ''
   let itemIndex = 0
   let locIndex = 0
+  let jobIndex = 0
 
   // 先替换 loc 占位符
   const locReplaceRegex = /\{\{loc:\d+\|[\d.-]+\|[\d.-]+(?:\|[^}]+)?\}\}/g
@@ -109,6 +123,13 @@ const mdHtml = computed(() => {
   tempContent = tempContent.replace(itemReplaceRegex, () => {
     const uid = `xiv-md-item-${componentId}-${renderCount.value}-${itemIndex++}`
     return `<span id="${uid}" class="xiv-item-mount-point"></span>`
+  })
+
+  // 再替换 job 占位符
+  const jobReplaceRegex = new RegExp(JOB_TAG_PATTERN.source, 'g')
+  tempContent = tempContent.replace(jobReplaceRegex, () => {
+    const uid = `xiv-md-job-${componentId}-${renderCount.value}-${jobIndex++}`
+    return `<span id="${uid}" class="xiv-job-mount-point"></span>`
   })
 
   return md.render(tempContent)
@@ -167,6 +188,13 @@ watch(() => props.content, () => {
           :coordinate-x="task.coordinateX"
           :coordinate-y="task.coordinateY"
           v-bind="parseExtraParams(task.extra)"
+        />
+      </Teleport>
+      <Teleport v-for="task in jobTasks" :key="task.uid" :to="`#${task.uid}`">
+        <JobSpan
+          inline
+          v-bind="parseExtraParams(task.extra)"
+          :job="task.job"
         />
       </Teleport>
     </template>
@@ -291,6 +319,11 @@ watch(() => props.content, () => {
 }
 
 .xiv-loc-mount-point {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.xiv-job-mount-point {
   display: inline-flex;
   vertical-align: middle;
 }

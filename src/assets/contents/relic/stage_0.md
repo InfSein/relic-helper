@@ -16,15 +16,15 @@
 
 | 职业 | 任务 | 原型武器 | 所需魔晶石 |
 | :--: | :--: | :--: | :--: |
-| 骑士 | [复苏的上古武器（无锋剑柯塔纳）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（无锋剑柯塔纳）) | {{item:1670}} | {{item:5681|showAmount|amount=2}} |
-| 战士 | [复苏的上古武器（勇悍斧）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（勇悍斧）) | {{item:1810}} | {{item:5681|showAmount|amount=2}} |
-| 白魔 | [复苏的上古武器（酒神杖）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（酒神杖）) | {{item:2049}} | {{item:5721|showAmount|amount=2}} |
-| 学者 | [复苏的上古武器（万辞全书）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（万辞全书）) | {{item:2201}} | {{item:5721|showAmount|amount=2}} |
-| 龙骑 | [复苏的上古武器（穿心枪盖博尔格）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（穿心枪盖博尔格）) | {{item:1879}} | {{item:5671|showAmount|amount=2}} |
-| 忍者 | [复苏的上古武器（吉光）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（吉光）) | {{item:9224}} | {{item:5666|showAmount|amount=2}} |
-| 武僧 | [复苏的上古武器（释法来）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（释法来）) | {{item:1740}} | {{item:5671|showAmount|amount=2}} |
-| 诗人 | [复苏的上古武器（月神之弓）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（月神之弓）) | {{item:1949}} | {{item:5666|showAmount|amount=2}} |
-| 黑魔 | [复苏的上古武器（星尘杖）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（星尘杖）) | {{item:2102}} | {{item:5676|showAmount|amount=2}} |
-| 召唤 | [复苏的上古武器（绿瞳列传）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（绿瞳列传）) | {{item:2202}} | {{item:5676|showAmount|amount=2}} |
+| {{job:PLD}} | [复苏的上古武器（无锋剑柯塔纳）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（无锋剑柯塔纳）) | {{item:1670}} | {{item:5681|showAmount|amount=2}} |
+| {{job:WAR}} | [复苏的上古武器（勇悍斧）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（勇悍斧）) | {{item:1810}} | {{item:5681|showAmount|amount=2}} |
+| {{job:WHM}} | [复苏的上古武器（酒神杖）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（酒神杖）) | {{item:2049}} | {{item:5721|showAmount|amount=2}} |
+| {{job:SCH}} | [复苏的上古武器（万辞全书）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（万辞全书）) | {{item:2201}} | {{item:5721|showAmount|amount=2}} |
+| {{job:DRG}} | [复苏的上古武器（穿心枪盖博尔格）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（穿心枪盖博尔格）) | {{item:1879}} | {{item:5671|showAmount|amount=2}} |
+| {{job:NIN}} | [复苏的上古武器（吉光）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（吉光）) | {{item:9224}} | {{item:5666|showAmount|amount=2}} |
+| {{job:MNK}} | [复苏的上古武器（释法来）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（释法来）) | {{item:1740}} | {{item:5671|showAmount|amount=2}} |
+| {{job:BRD}} | [复苏的上古武器（月神之弓）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（月神之弓）) | {{item:1949}} | {{item:5666|showAmount|amount=2}} |
+| {{job:BLM}} | [复苏的上古武器（星尘杖）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（星尘杖）) | {{item:2102}} | {{item:5676|showAmount|amount=2}} |
+| {{job:SMN}} | [复苏的上古武器（绿瞳列传）](https://ff14.huijiwiki.com/wiki/任务:复苏的上古武器（绿瞳列传）) | {{item:2202}} | {{item:5676|showAmount|amount=2}} |
 
 从个人角度我是推荐接了任务然后慢慢跟着指引去做，提前把流程看完很容易人麻掉然后不想开始……
