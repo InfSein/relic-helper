@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PatchTag from '@/components/ui/PatchTag.vue'
+import PageAnchor, { type PageAnchorItem } from '@/components/ui/PageAnchor.vue'
 import { relicData } from '@/assets/data'
 import { useStore } from '@/stores'
 import { useIsMobile } from '@/composables/useIsMobile'
@@ -52,13 +53,16 @@ const relicStats = computed(() => {
   }
 })
 
-// #region 移动端锚点下拉跳转
-// 桌面端保留右侧 n-anchor 不变；移动端隐藏 anchor，改用顶部 n-select 跳转
-const anchorValue = ref<string | null>(null)
-const anchorOptions = computed(() => [
-  { label: '汇总数据', value: 'summary' },
-  ...relicGroups.value.map(g => ({ label: g.name_zh, value: g.key }))
+// #region 页面书签与移动端锚点下拉跳转
+const anchorItems = computed<PageAnchorItem[]>(() => [
+  { key: 'summary', title: '汇总数据' },
+  ...relicGroups.value.map(g => ({ key: g.key, title: g.name_zh })),
 ])
+// 桌面端使用右侧固定书签目录；移动端隐藏右侧目录，改用顶部 n-select 跳转
+const anchorValue = ref<string | null>(null)
+const anchorOptions = computed(() =>
+  anchorItems.value.map(item => ({ label: item.title, value: item.key })),
+)
 const jumpToAnchor = (value: string | number) => {
   const el = document.getElementById(String(value))
   if (el) {
@@ -73,7 +77,7 @@ const jumpToAnchor = (value: string | number) => {
 <template>
   <div id="pr-main" :class="isMobile ? 'flex flex-col gap-4' : 'flex gap-4'">
     <div class="flex-1 min-w-0">
-      <n-h1 id="summary">汇总数据</n-h1>
+      <n-h1 id="summary" tabindex="-1" class="anchor-target">汇总数据</n-h1>
       <n-select
         v-if="isMobile"
         v-model:value="anchorValue"
@@ -139,7 +143,7 @@ const jumpToAnchor = (value: string | number) => {
         v-for="relicGroup in relicGroups"
         :key="relicGroup.key"
       >
-        <n-h2 :id="relicGroup.key">
+        <n-h2 :id="relicGroup.key" tabindex="-1" class="anchor-target">
           {{ relicGroup.name_zh }}
           <div class="ml-2 flex items-center">
             <PatchTag :patch="relicGroup.patch" :belong="relicGroup.name_zh" />
@@ -151,21 +155,13 @@ const jumpToAnchor = (value: string | number) => {
       </template>
     </div>
 
-    <div v-if="!isMobile" class="w-48">
-      <n-anchor
-        affix
-        listen-to="#pr-main"
-        :trigger-top="88"
-      >
-        <n-anchor-link title="汇总数据" href="#summary" />
-
-        <n-anchor-link
-          v-for="relicGroup in relicGroups"
-          :key="relicGroup.key"
-          :title="relicGroup.name_zh"
-          :href="`#${relicGroup.key}`"
+    <div v-if="!isMobile" class="w-48 shrink-0">
+      <div class="sticky top-8">
+        <PageAnchor
+          :items="anchorItems"
+          scroll-container=".app-main-scroll-container"
         />
-      </n-anchor>
+      </div>
     </div>
   </div>
 </template>
@@ -178,5 +174,13 @@ const jumpToAnchor = (value: string | number) => {
 h2 {
   display: flex;
   align-items: baseline;
+}
+
+.anchor-target {
+  scroll-margin-top: 24px;
+}
+
+.anchor-target:focus {
+  outline: none;
 }
 </style>

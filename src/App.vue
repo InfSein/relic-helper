@@ -200,7 +200,11 @@ watch(isMobile, (mobile) => {
                 :options="appMenuOptions"
               />
             </n-layout-sider>
-            <n-layout :native-scrollbar="false" :content-class="isMobile ? 'p-4' : 'p-8'">
+            <n-layout
+              :native-scrollbar="false"
+              :scrollbar-props="{ containerClass: 'app-main-scroll-container' }"
+              :content-class="isMobile ? 'p-4' : 'p-8'"
+            >
               <router-view />
             </n-layout>
           </n-layout>
