@@ -5,6 +5,7 @@
 @import 'tailwindcss/utilities.css';
 
 @theme {
+  --font-sans: var(--app-font-family);
   --color-text: var(--app-color-text);
   --color-primary: var(--app-color-primary);
   --color-success: var(--app-color-success);

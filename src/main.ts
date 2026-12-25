@@ -6,7 +6,6 @@ import App from './App.vue'
 import router from './router'
 
 import './assets/main.css'
-import 'vfonts/Lato.css'
 
 const app = createApp(App)
 

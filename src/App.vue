@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { darkTheme, lightTheme } from 'naive-ui'
+import { darkTheme, lightTheme, type GlobalThemeOverrides } from 'naive-ui'
 import {
   DarkModeTwotone, LightModeTwotone, MenuOutlined, ImportExportOutlined,
 } from '@vicons/material'
@@ -83,6 +83,13 @@ const appHeaderButtons = computed(() => {
 
 const theme = computed(() => store.appConfig.theme)
 const naiveUiTheme = computed(() => theme.value === 'light' ? lightTheme : darkTheme)
+// 覆盖 Naive UI 默认字体栈，使全局正文及组件优先使用 Google Sans 渲染英文与数字
+const naiveUiThemeOverrides: GlobalThemeOverrides = {
+  common: {
+    fontFamily:
+      "'Google Sans', 'FFXIV', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 微软雅黑, Arial, Helvetica, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'",
+  },
+}
 const switchTheme = () => {
   store.appConfig.theme = theme.value === 'light' ? 'dark' : 'light'
   store.updateAppConfig()
@@ -136,6 +143,7 @@ watch(isMobile, (mobile) => {
 <template>
   <n-config-provider
     :theme="naiveUiTheme"
+    :theme-overrides="naiveUiThemeOverrides"
   >
     <n-global-style />
     <n-dialog-provider>
