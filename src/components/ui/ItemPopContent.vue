@@ -3,15 +3,18 @@ import {
   OpenInNewFilled,
 } from '@vicons/material'
 import ItemSpan from './ItemSpan.vue'
+import TradeNpcButton from './TradeNpcButton.vue'
 import XivFARImage from './XivFARImage.vue'
 import LocationSpan from './map/LocationSpan.vue'
 import HelpButton from './HelpButton.vue'
 import {
   XivJobs, type XivJob,
-  XivAttributes
+  XivAttributes,
+  XivUnpackedNpcs,
 } from '@/assets/data'
 import type EorzeaTime from '@/utils/eorzea-time'
 import { getItemInfo, type ItemInfo } from '@/tools/item'
+import { getPlaceNames } from '@/tools/map'
 
 const currentET = inject<Ref<EorzeaTime>>('currentET')!
 
@@ -79,9 +82,70 @@ const getPlaceName = () => {
 const itemHasHQ = computed(() => {
   if (props.itemInfo.tempAttrsProvided?.length) {
     return props.itemInfo.tempAttrsProvided.every(subArr => subArr[1])
-  } else {
+  }
+  if (props.itemInfo.attrsProvided?.length) {
     return props.itemInfo.attrsProvided.every(subArr => subArr[2] > 0)
   }
+  if (props.itemInfo.autoAttack?.length) {
+    return props.itemInfo.autoAttack[1] > 0
+  }
+  return false
+})
+/** 需在装备抬头下方单独展示的特殊词条ID：物理/魔法基本性能(12/13)、攻击间隔(14)、格挡发动力/性能(17/18)、物理/魔法防御力(21/24) */
+const SPECIAL_ARMOR_ATTR_IDS = new Set([12, 13, 14, 17, 18, 21, 24])
+const specialArmorAttrs = computed(() => {
+  const attrs: { key: string; name: string; value: string }[] = []
+  if (props.itemInfo.attrsProvided?.length) {
+    props.itemInfo.attrsProvided
+      .filter(attr => SPECIAL_ARMOR_ATTR_IDS.has(attr[0]))
+      .forEach(attr => {
+        const attrId = attr[0]
+        const rawVal = showItemHqAttr.value ? (attr[2] || attr[1]) : attr[1]
+        const value = attrId === 14 ? Number(rawVal).toFixed(2) : String(rawVal)
+        // 在基本性能(12/13)之后、攻击间隔(14)之前插入物理自动攻击
+        if (attrId === 14 && props.itemInfo.autoAttack?.length) {
+          const [aaNq, aaHq] = props.itemInfo.autoAttack
+          const aaVal = showItemHqAttr.value ? (aaHq || aaNq) : aaNq
+          attrs.push({
+            key: 'attr-special-aa',
+            name: '物理自动攻击',
+            value: Number(aaVal).toFixed(2),
+          })
+        }
+        attrs.push({
+          key: `attr-special-${attrId}`,
+          name: getAttrName(attrId),
+          value,
+        })
+      })
+  }
+  // 兜底：若存在物理自动攻击但不存在攻击间隔(14)，仍补充展示
+  if (
+    props.itemInfo.autoAttack?.length
+    && !attrs.some(a => a.key === 'attr-special-aa')
+  ) {
+    const [aaNq, aaHq] = props.itemInfo.autoAttack
+    const aaVal = showItemHqAttr.value ? (aaHq || aaNq) : aaNq
+    attrs.push({
+      key: 'attr-special-aa',
+      name: '物理自动攻击',
+      value: Number(aaVal).toFixed(2),
+    })
+  }
+  return attrs
+})
+const normalArmorAttrs = computed(() => {
+  if (!props.itemInfo.attrsProvided?.length) return []
+  return props.itemInfo.attrsProvided
+    .filter(attr => !SPECIAL_ARMOR_ATTR_IDS.has(attr[0]))
+    .map(attr => {
+      const attrId = attr[0]
+      const rawVal = showItemHqAttr.value ? (attr[2] || attr[1]) : attr[1]
+      return {
+        id: attrId,
+        text: `${getAttrName(attrId)} +${rawVal}`,
+      }
+    })
 })
 const itemTempAttrTexts = computed(() : string[] => {
   if (!props.itemInfo.tempAttrsProvided?.length) {
@@ -204,6 +268,7 @@ interface RenderedTradeCost {
   cost2Count?: number
   cost3Id?: number
   cost3Count?: number
+  npc?: number
   level: number // 嵌套层级，方便渲染缩进或分隔
 }
 const tradeCostList = computed(() => {
@@ -222,13 +287,40 @@ const tradeCostList = computed(() => {
       cost2Count: current.cost2Count,
       cost3Id: current.cost3Id,
       cost3Count: current.cost3Count,
-      level
+      npc: current.npc && XivUnpackedNpcs[current.npc] ? current.npc : undefined,
+      level,
     })
     current = current.tradeAlter
     level++
   }
 
   return result
+})
+const getTradeItemMaxWidth = (index: number, hasNpcButton: boolean) => {
+  if (hasNpcButton) {
+    return index > 0 ? '192px' : '210px'
+  }
+  return index > 0 ? '210px' : '230px'
+}
+const shopInfo = computed(() => {
+  return props.itemInfo.gilShopInfo
+})
+const shopNpc = computed(() => {
+  if (!shopInfo.value?.npc) return undefined
+  return XivUnpackedNpcs[shopInfo.value.npc]
+})
+const shopNpcName = computed(() => {
+  if (!shopNpc.value) return undefined
+  return shopNpc.value.name[2] || shopNpc.value.name[0]
+})
+const shopNpcLocation = computed(() => {
+  if (!shopNpc.value?.coords || !shopNpc.value?.place) return undefined
+  return {
+    placeId: shopNpc.value.place,
+    placeName: getPlaceNames(shopNpc.value.place).name_zh,
+    coordinateX: shopNpc.value.coords.x,
+    coordinateY: shopNpc.value.coords.y,
+  }
 })
 const timeCanGather = (timeLimit: {start: string, end: string}) => {
   try {
@@ -275,6 +367,20 @@ const openInBestCraft = () => {
         <div class="sub">{{ getItemSubName() }}</div>
       </div>
     </div>
+    <div
+      v-if="specialArmorAttrs.length"
+      class="special-armor-attrs"
+    >
+      <div
+        v-for="attr in specialArmorAttrs"
+        :key="attr.key"
+        class="special-armor-attr-item"
+      >
+        <div class="attr-name">{{ attr.name }}</div>
+        <div class="attr-val">{{ attr.value }}</div>
+        <div class="attr-bar" />
+      </div>
+    </div>
     <div class="item-level">{{ `物品品级 ${itemInfo.itemLevel}` }}</div>
     <n-divider class="item-divider" />
     <div class="item-descriptions">
@@ -293,27 +399,18 @@ const openInBestCraft = () => {
       <!-- 游戏内物品描述 -->
       <div class="main-descriptions" v-html="getItemDescriptions()"></div>
       <!-- 装备属性 -->
-      <div class="description-block" v-if="itemInfo.attrsProvided.length">
+      <div class="description-block" v-if="normalArmorAttrs.length">
         <div class="title">
           属性
         </div>
         <n-divider class="item-divider" />
-        <div class="content armor" v-if="showItemHqAttr">
+        <div class="content armor">
           <div
             class="item"
-            v-for="(attr, index) in itemInfo.attrsProvided"
-            :key="'attr-hq' + index"
+            v-for="attr in normalArmorAttrs"
+            :key="'attr-normal-' + attr.id"
           >
-            <div>{{ `${getAttrName(attr[0])} +${attr[2]}` }}</div>
-          </div>
-        </div>
-        <div class="content armor" v-else>
-          <div
-            class="item"
-            v-for="(attr, index) in itemInfo.attrsProvided"
-            :key="'attr-nq' + index"
-          >
-            <div>{{ `${getAttrName(attr[0])} +${attr[1]}` }}</div>
+            <div>{{ attr.text }}</div>
           </div>
         </div>
       </div>
@@ -344,7 +441,7 @@ const openInBestCraft = () => {
             </p>
             <p v-else>{{ getJobName(XivJobs[itemInfo.gatherInfo.jobId]) }}</p>
           </div>
-          <div v-if="itemInfo.isFishingItem" class="extra">
+          <div v-else-if="itemInfo.isFishingItem" class="extra">
             <XivFARImage
               class="icon"
               :size="12"
@@ -359,7 +456,7 @@ const openInBestCraft = () => {
         </div>
         <n-divider class="item-divider" />
         <div class="content" v-if="itemInfo.gatherInfo">
-          <div class="other-attrs" v-if="itemGatherDifficulty" style="gap: 2px;">
+          <div class="other-attrs" v-if="!itemInfo.isFishingItem && itemGatherDifficulty" style="gap: 2px;">
             {{ itemGatherDifficulty.diffText }}
             <HelpButton
               :size="12"
@@ -417,7 +514,6 @@ const openInBestCraft = () => {
               :place-name="getPlaceName()"
               :coordinate-x="itemInfo.gatherInfo.posX"
               :coordinate-y="itemInfo.gatherInfo.posY"
-              pop-style="padding: 0;"
             />
           </div>
           <div class="other-attrs" v-if="itemInfo.gatherInfo.recommAetheryte" style="margin-left: 1em;">
@@ -485,6 +581,30 @@ const openInBestCraft = () => {
           </template>
         </div>
       </div>
+      <!-- 购买 -->
+      <div class="description-block" v-if="shopInfo">
+        <div class="title">购买</div>
+        <n-divider class="item-divider" />
+        <div class="content">
+          <div>该物品可在商店中购买：</div>
+          <div class="item shop-price-row">
+            <span>
+              {{ `价格 ${shopInfo.costCount ?? '???'}` }}<i class="xiv gil"></i>
+            </span>
+            <template v-if="shopNpcName">
+              {{ `，售卖NPC：${shopNpcName}` }}
+            </template>
+          </div>
+          <div v-if="shopNpcLocation" class="item small-font">
+            <LocationSpan
+              :place-id="shopNpcLocation.placeId"
+              :place-name="shopNpcLocation.placeName"
+              :coordinate-x="shopNpcLocation.coordinateX"
+              :coordinate-y="shopNpcLocation.coordinateY"
+            />
+          </div>
+        </div>
+      </div>
       <!-- 兑换 -->
       <div class="description-block" v-if="tradeCostList.length && !itemInfo.relicInfo?.stageNeeds?.length">
         <div class="title">兑换</div>
@@ -495,11 +615,15 @@ const openInBestCraft = () => {
             <div class="item trade-item">
               {{ index > 0 ? '或' : '' }}
               <ItemSpan
-                span-max-width="230px"
+                :span-max-width="getTradeItemMaxWidth(index, !!cost.npc)"
                 :item-info="getItemInfo(cost.costId)"
                 :amount="cost.costCount"
                 show-amount
                 :container-id="containerId"
+              />
+              <TradeNpcButton
+                v-if="cost.npc"
+                :npc-id="cost.npc"
               />
             </div>
             <div class="item trade-item trade-item-l2" v-if="cost.cost2Id">
@@ -653,6 +777,40 @@ const openInBestCraft = () => {
       }
     }
   }
+  .special-armor-attrs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    column-gap: 10px;
+    row-gap: 4px;
+    margin-top: 8px;
+    line-height: 1.2;
+
+    .special-armor-attr-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+
+      .attr-name {
+        font-size: calc(var(--n-font-size, 14px) - 2px);
+      }
+      .attr-val {
+        font-size: calc(var(--n-font-size, 14px) + 1px);
+        z-index: 1;
+      }
+      .attr-bar {
+        position: absolute;
+        bottom: 1px;
+        width: 100%;
+        height: 4px;
+        background-color: var(--app-color-background-hover);
+        border-radius: 2px;
+        z-index: 0;
+      }
+    }
+  }
   .item-level {
     line-height: 1.2;
     margin-top: 3px;
@@ -739,6 +897,9 @@ const openInBestCraft = () => {
         flex-wrap: wrap;
         align-items: center;
         gap: 3px;
+      }
+      .content .item.shop-price-row {
+        gap: 0;
       }
       .content .item.trade-item {
         flex-wrap: nowrap;

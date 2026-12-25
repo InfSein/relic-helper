@@ -1,4 +1,5 @@
 import {
+  type ItemTradeInfo,
   type RelicDataGroup,
   XivUnpackedTradeMap,
 } from '@/assets/data'
@@ -34,6 +35,21 @@ export interface RelicDemandResult {
 }
 
 /**
+ * 沿兑换链（含 tradeAlter 备选兑换项）查找使用神典石兑换的条目
+ * 例如新解包中加入军票兑换后，神秘结晶的诗学兑换项会位于 tradeAlter 中
+ */
+const findTomestoneTrade = (tradeInfo?: ItemTradeInfo): ItemTradeInfo | undefined => {
+  let current = tradeInfo
+  while (current) {
+    if (isTomestone(current.costId)) {
+      return current
+    }
+    current = current.tradeAlter
+  }
+  return undefined
+}
+
+/**
  * 内部分类与归类辅助函数，支持按照道具 ID 升序排序
  */
 const classifyAndSortItems = (itemNeedMap: Map<number, number>): RelicDemandResult => {
@@ -46,7 +62,7 @@ const classifyAndSortItems = (itemNeedMap: Map<number, number>): RelicDemandResu
     if (needCount <= 0) return
 
     const itemInfo = getItemInfo(itemId)
-    const tradeInfo = XivUnpackedTradeMap[itemId]
+    const tomestoneTrade = findTomestoneTrade(XivUnpackedTradeMap[itemId])
 
     // 检查是否直接就是点数货币
     if (isTomestone(itemId)) {
@@ -70,12 +86,12 @@ const classifyAndSortItems = (itemNeedMap: Map<number, number>): RelicDemandResu
       currentTomestoneTotal.totalNeeded += needCount
       tomestoneTotalsMap.set(itemId, currentTomestoneTotal)
     }
-    // 检查是否为点数兑换道具
-    else if (tradeInfo && isTomestone(tradeInfo.costId)) {
-      const costItemInfo = getItemInfo(tradeInfo.costId)
-      const costName = costItemInfo.name_zh || getTomestoneFallbackName(tradeInfo.costId)
-      const receiveCount = tradeInfo.receiveCount || 1
-      const costCount = tradeInfo.costCount
+    // 检查是否为点数兑换道具（支持检索 tradeAlter 链）
+    else if (tomestoneTrade) {
+      const costItemInfo = getItemInfo(tomestoneTrade.costId)
+      const costName = costItemInfo.name_zh || getTomestoneFallbackName(tomestoneTrade.costId)
+      const receiveCount = tomestoneTrade.receiveCount || 1
+      const costCount = tomestoneTrade.costCount
       const totalTomestonesNeeded = Math.ceil(needCount / receiveCount) * costCount
 
       tomestoneItems.push({
@@ -84,7 +100,7 @@ const classifyAndSortItems = (itemNeedMap: Map<number, number>): RelicDemandResu
         needCount,
         category: 'tomestone',
         tradeDetails: {
-          costId: tradeInfo.costId,
+          costId: tomestoneTrade.costId,
           costName,
           costCount,
           receiveCount,
@@ -93,9 +109,9 @@ const classifyAndSortItems = (itemNeedMap: Map<number, number>): RelicDemandResu
       })
 
       // 汇总点数需求
-      const currentTomestoneTotal = tomestoneTotalsMap.get(tradeInfo.costId) || { costName, totalNeeded: 0 }
+      const currentTomestoneTotal = tomestoneTotalsMap.get(tomestoneTrade.costId) || { costName, totalNeeded: 0 }
       currentTomestoneTotal.totalNeeded += totalTomestonesNeeded
-      tomestoneTotalsMap.set(tradeInfo.costId, currentTomestoneTotal)
+      tomestoneTotalsMap.set(tomestoneTrade.costId, currentTomestoneTotal)
     }
     // 检查是否为制作道具
     // 注：recipes 表以配方 ID 为键，物品对应的配方需经 itemInfo.craftInfo 获取

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import {
-  OpenInNewFilled
-} from '@vicons/material'
 import MapButton from './MapButton.vue'
-import XivFARImage from '../XivFARImage.vue'
-import XivMap from './XivMap.vue'
-import { XivMaps, getNearestAetheryte } from '@/tools/map'
+import XivMapDetail from './XivMapDetail.vue'
+import { useIsMobile } from '@/composables/useIsMobile'
+import { XivMaps, getPlaceNames } from '@/tools/map'
+
+const { isMobile } = useIsMobile()
 
 interface LocationSpanProps {
   placeId: number,
@@ -28,33 +27,27 @@ const placeName = computed(() => {
   if (props.placeName) {
     return props.placeName
   }
-  return XivMaps[props.placeId]?.name_zh
+  return XivMaps[props.placeId]?.name_zh ?? getPlaceNames(props.placeId).name_zh
 })
 
 const mapData = computed(() => {
   return XivMaps[props.placeId]
 })
 const showMapButton = computed(() => {
-  return !props.hideMapButton && mapData.value
+  return !props.hideMapButton && !!mapData.value
 })
 const mapButtonSize = computed(() => {
   return props.size ?? 14
 })
-
-const handleOpenCafeMap = () => {
-  if (mapData.value) {
-    window.open(`https://map.wakingsands.com/#f=mark&id=${mapData.value.map_id}&x=${props.coordinateX}&y=${props.coordinateY}`)
-  }
-}
 </script>
 
 <template>
   <!-- inline 模式：整体可悬浮弹出地图 -->
   <n-popover
-    v-if="inline && showMapButton"
-    :trigger="popTrigger || 'hover'"
+    v-if="inline && showMapButton && mapData"
+    :trigger="popTrigger || (isMobile ? 'click' : 'hover')"
     :width="250"
-    :placement="'right-start'"
+    :placement="isMobile ? 'bottom' : 'right-start'"
     :style="popStyle"
   >
     <template #trigger>
@@ -70,40 +63,11 @@ const handleOpenCafeMap = () => {
         <span v-if="!hideCoordinates">{{ `(${coordinateX.toFixed(1)}, ${coordinateY.toFixed(1)})` }}</span>
       </span>
     </template>
-    <div class="map">
-      <div class="title">
-        <div class="main">{{ placeName }}</div>
-        <div class="subs">{{ mapData?.name_ja + ' / ' + mapData?.name_en }}</div>
-      </div>
-      <XivMap
-        :map-data="mapData"
-        :map-size="222"
-        :flag-x="coordinateX"
-        :flag-y="coordinateY"
-      />
-      <div class="footer">
-        <div class="recommended-aetheryte">
-          <span>推荐</span>
-          <span style="vertical-align: middle;">
-            <XivFARImage
-              :size="14"
-              src="/ui/aetheryte.png"
-            />
-          </span>
-          <span>
-            {{ getNearestAetheryte(mapData, coordinateX, coordinateY)?.[`name_zh`] }}
-          </span>
-        </div>
-        <div class="actions">
-          <n-button size="small" @click="handleOpenCafeMap">
-            <template #icon>
-              <n-icon><OpenInNewFilled /></n-icon>
-            </template>
-            在FFCAFE中打开
-          </n-button>
-        </div>
-      </div>
-    </div>
+    <XivMapDetail
+      :map-data="mapData"
+      :flag-x="coordinateX"
+      :flag-y="coordinateY"
+    />
   </n-popover>
   <span v-else-if="inline" class="container-inline">
     <span v-if="!hideMapName">{{ placeName }}</span>
@@ -113,7 +77,7 @@ const handleOpenCafeMap = () => {
     <span v-if="!hideMapName">{{ placeName }}</span>
     <span v-if="!hideCoordinates">{{ `(${coordinateX.toFixed(1)}, ${coordinateY.toFixed(1)})` }}</span>
     <span
-      v-if="showMapButton"
+      v-if="showMapButton && mapData"
       class="map-button no-select"
       :style="{
         lineHeight: mapButtonSize + 'px'
@@ -153,31 +117,5 @@ const handleOpenCafeMap = () => {
 }
 .map-button {
   vertical-align: middle;
-}
-
-/* popover 内的地图样式 */
-.map {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-
-  .title {
-    line-height: 1;
-    text-align: center;
-
-    .main {
-      font-size: calc(var(--n-font-size) + 2px);
-    }
-    .subs {
-      font-size: calc(var(--n-font-size) - 2px);
-      color: var(--app-color-text-sub);
-    }
-  }
-  .footer {
-    width: 100%;
-    text-align: left;
-  }
 }
 </style>

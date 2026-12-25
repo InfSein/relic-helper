@@ -20,6 +20,7 @@ export const parseUnpackedMapData = (data: Record<number, XivUnpackedMap>) => {
       ...getPlaceNames(mapData.placeId),
       map_id: mapData.mapId,
       map_src: `https://icon.nbbjack.com/maps/${mapData.mapSrc}.png`,
+      size_factor: mapData.sizeFactor ?? 100,
       aetherytes: mapData.aetherytes.map(aetheryte => ({
         ...getPlaceNames(aetheryte.placeId),
         x: aetheryte.x,
@@ -36,6 +37,7 @@ export interface XivMapInfo {
   name_en: string
   map_id: number
   map_src: string
+  size_factor: number
   aetherytes: XivMapAetheryteInfo[]
 }
 export interface XivMapAetheryteInfo {
@@ -141,6 +143,14 @@ export const getNearestAetheryte = (
     }
   }
   return undefined
+}
+
+/**
+ * 根据地图缩放系数（标准野外为 100，主城多为 200，室内多为 400）将游戏坐标换算为画布像素比例
+ */
+export const calculateMapScale = (mapSize: number, sizeFactor = 100) => {
+  const scale = (sizeFactor || 100) / 100
+  return (mapSize * scale) / 41
 }
 
 /** 通过 Morton 编码计算坐标的可排序值 */

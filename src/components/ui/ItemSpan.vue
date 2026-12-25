@@ -14,6 +14,7 @@ const { isMobile } = useIsMobile()
 
 interface ItemSpanProps {
   itemInfo: ItemInfo
+  hq?: boolean
   amount?: number
   showAmount?: boolean
   imgSize?: number
@@ -189,7 +190,7 @@ const containerStyle = computed(() => {
         :title="(hideName && hidePopIcon) ? getItemName() : ''"
       />
       <span v-show="!hideName" class="item-name">
-        {{ hideName ? '' : getItemName() }}
+        {{ hideName ? '' : getItemName() }}<span v-if="hq && itemInfo.hqable" class="select-none leading-none"></span>
       </span>
       <span v-show="showAmount" ref="itemAmountNode" class="item-amount">
         {{ showAmount ? (' x' + itemAmount) : '' }}
@@ -221,7 +222,7 @@ const containerStyle = computed(() => {
       />
       <div class="item-text-container">
         <span v-show="!hideName" class="item-name">
-          {{ hideName ? '' : getItemName() }}
+          {{ hideName ? '' : getItemName() }}<span v-if="hq && itemInfo.hqable" class="select-none leading-none"></span>
         </span>
         <span v-if="!hideName && showAmount">&nbsp;</span>
         <span v-show="showAmount" ref="itemAmountNode" class="item-amount">

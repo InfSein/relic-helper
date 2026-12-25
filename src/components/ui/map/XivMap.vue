@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import XivFARImage from '../XivFARImage.vue'
-import { type XivMapAetheryteInfo, type XivMapInfo } from '@/tools/map'
+import { useIsMobile } from '@/composables/useIsMobile'
+import { calculateMapScale, type XivMapAetheryteInfo, type XivMapInfo } from '@/tools/map'
+
+const { isMobile } = useIsMobile()
+const baseUrl = import.meta.env.BASE_URL
 
 interface MapButtonProps {
   mapData: XivMapInfo,
@@ -10,12 +14,9 @@ interface MapButtonProps {
 }
 const props = defineProps<MapButtonProps>()
 
+// 根据地图缩放系数将游戏坐标换算为画布像素比例
 const mapScale = computed(() => {
-  let basement = 40
-  console.log('mapid', props.mapData.map_id)
-  if (props.mapData.map_id === 694) basement = 20 // 主城：拉闸含
-  if (props.mapData.map_id === 855) basement = 22 // 主城：图来有啦
-  return props.mapSize / basement
+  return calculateMapScale(props.mapSize, props.mapData.size_factor)
 })
 
 const getPositionStyle = (x: number, y: number) => {
@@ -57,15 +58,29 @@ watch(
       />
       <div v-show="isMapLoaded" class="markers-overlay">
         <!-- 目的地旗帜 -->
-        <XivFARImage
-          class="marker flag"
-          src="/ui/flag.png"
-          :style="getPositionStyle(flagX, flagY)"
-        />
+        <n-tooltip
+          :trigger="isMobile ? 'click' : 'hover'"
+          :show-arrow="false"
+          :keep-alive-on-hover="false"
+          style="padding: 4px 8px;"
+          content-style="padding: 0;"
+        >
+          <template #trigger>
+            <XivFARImage
+              class="marker flag"
+              :src="`${baseUrl}ui/flag.png`"
+              :lazy="false"
+              :style="getPositionStyle(flagX, flagY)"
+            />
+          </template>
+          <div class="aetheryte-tooltip">
+            <p>{{ `(X: ${flagX.toFixed(1)}, Y: ${flagY.toFixed(1)})` }}</p>
+          </div>
+        </n-tooltip>
         <!-- 以太之光 -->
         <template v-for="aetheryte in mapData.aetherytes" :key="aetheryte.x + '-' + aetheryte.y">
           <n-tooltip
-            :trigger="'hover'"
+            :trigger="isMobile ? 'click' : 'hover'"
             :show-arrow="false"
             :keep-alive-on-hover="false"
             style="padding: 4px 8px;"
@@ -74,7 +89,8 @@ watch(
             <template #trigger>
               <XivFARImage
                 class="marker aetheryte"
-                src="/ui/aetheryte.png"
+                :src="`${baseUrl}ui/aetheryte.png`"
+                :lazy="false"
                 :style="getPositionStyle(aetheryte.x, aetheryte.y)"
               />
             </template>
