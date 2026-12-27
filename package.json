@@ -1,8 +1,8 @@
 {
   "name": "relic-helper",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "last_update": {
-    "date": "2026/12/25",
+    "date": "2026/12/27",
     "patch": "7.59"
   },
   "private": true,
@@ -16,7 +16,9 @@
     "test:watch": "vitest",
     "type-check": "vue-tsc --build",
     "lint": "run-s lint:*",
-    "lint:eslint": "eslint . --fix --cache"
+    "lint:eslint": "eslint . --fix --cache",
+    "client:dev": "node client/scripts/client-cli.mjs dev",
+    "client:build": "node client/scripts/client-cli.mjs build"
   },
   "dependencies": {
     "@fontsource-variable/google-sans": "^5.3.5",

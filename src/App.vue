@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { darkTheme, lightTheme, type GlobalThemeOverrides } from 'naive-ui'
-import {
-  DarkModeTwotone, LightModeTwotone, MenuOutlined, ImportExportOutlined,
-} from '@vicons/material'
+import { MenuOutlined } from '@vicons/material'
 import { RouterView } from 'vue-router'
 import Dialog from './components/ui/Dialog.vue'
 import ProgressImportExportModal from '@/components/ProgressImportExportModal.vue'
 import AccountView from '@/components/cloud/AccountView.vue'
 import LoginModal, { type LoginModalTab } from '@/components/cloud/LoginModal.vue'
 import CloudSyncModal from '@/components/cloud/CloudSyncModal.vue'
+import ClientUpdateToast from '@/components/client/ClientUpdateToast.vue'
+import AppTopActions from '@/components/app/AppTopActions.vue'
 import AppLogo from '@/assets/icons/app-logo.png'
-import GithubIcon from '@/assets/icons/external/github.svg'
 import useAppMenu from '@/composables/useAppMenu'
 import useCloud from '@/composables/useCloud'
 import { useIsMobile } from '@/composables/useIsMobile'
@@ -18,11 +17,13 @@ import AppInfo from '@/constants/app-info'
 import { useStore } from '@/stores'
 import { sleep } from './tools'
 import { registerDialogProvider } from '@/utils/dialog'
+import { isMyGoClient, setClientTitleBarTheme } from '@/utils/mygo-bridge'
 import EorzeaTime from './utils/eorzea-time'
 
 const { menuData, appMenuOptions } = useAppMenu()
 const { refreshUserInfoIfNeeded } = useCloud()
 const store = useStore()
+const isClient = isMyGoClient()
 
 const dialogRef = ref<InstanceType<typeof Dialog> | null>(null)
 const showImportExportModal = ref(false)
@@ -52,36 +53,7 @@ onMounted(async () => {
   await sleep(500)
 })
 
-const appHeaderButtons = computed(() => {
-  return [
-    {
-      key: 'switch_theme',
-      title: theme.value === 'light' ? '深色模式' : '浅色模式',
-      icon: theme.value === 'light' ? LightModeTwotone : DarkModeTwotone,
-      onClick: () => {
-        switchTheme()
-      }
-    },
-    {
-      key: 'import_export',
-      title: '导入/导出进度',
-      icon: ImportExportOutlined,
-      onClick: () => {
-        showImportExportModal.value = true
-      }
-    },
-    {
-      key: 'external_github',
-      title: 'GitHub 仓库',
-      icon: GithubIcon,
-      onClick: () => {
-        window.open(AppInfo.repoUrl)
-      }
-    }
-  ]
-})
-
-const theme = computed(() => store.appConfig.theme)
+const theme = computed<'light' | 'dark'>(() => store.appConfig.theme === 'dark' ? 'dark' : 'light')
 const naiveUiTheme = computed(() => theme.value === 'light' ? lightTheme : darkTheme)
 // 覆盖 Naive UI 默认字体栈，使全局正文及组件优先使用 Google Sans 渲染英文与数字
 const naiveUiThemeOverrides: GlobalThemeOverrides = {
@@ -104,16 +76,20 @@ provide('currentET', currentET)
 const appClasses = computed(() => {
   return [
     theme.value === 'dark' ? 'theme-dark' : 'theme-light',
+    isClient ? 'env-client' : 'env-web',
   ].join(' ')
 })
 
-// 同步主题类名到根元素，确保挂载在 body 下的弹窗与浮层正确读取深浅色 CSS 变量
+// 同步主题类名到根元素，并在 Windows 客户端内同步隐藏标题栏原生控制按钮明暗色
 watch(
   theme,
   (val) => {
     const root = document.documentElement
     root.classList.toggle('theme-dark', val === 'dark')
     root.classList.toggle('theme-light', val === 'light')
+    if (isClient) {
+      void setClientTitleBarTheme(val === 'dark')
+    }
   },
   { immediate: true },
 )
@@ -149,39 +125,49 @@ watch(isMobile, (mobile) => {
     <n-dialog-provider>
       <n-message-provider placement="top">
         <n-layout position="absolute" :class="appClasses">
-          <n-layout-header bordered class="h-14">
-            <div class="h-full px-6 grid grid-cols-[auto_1fr_auto] app-header-inner">
-              <div class="flex items-center gap-2">
-                <n-button v-if="isMobile" quaternary class="mr-1!" @click="drawerOpen = true">
+          <n-layout-header bordered class="app-layout-header">
+            <div class="app-header-inner">
+              <div class="app-brand">
+                <n-button
+                  v-if="isMobile"
+                  quaternary
+                  class="mobile-menu-btn"
+                  @click="drawerOpen = true"
+                >
                   <n-icon :size="22"><MenuOutlined /></n-icon>
                 </n-button>
-                <img width="28" height="28" :src="AppLogo" />
-                <div class="flex items-baseline gap-1">
-                  <span class="text-lg">{{ AppInfo.name }}</span>
-                  <span class="text-xs">v{{ AppInfo.version }}</span>
+                <img width="28" height="28" :src="AppLogo" alt="肝武Helper" class="brand-logo" />
+                <div class="brand-text">
+                  <span class="brand-name">{{ AppInfo.name }}</span>
+                  <span class="brand-version">v{{ AppInfo.version }}</span>
                 </div>
               </div>
-              <div />
-              <div class="flex items-center gap-1">
-                <n-tooltip v-for="item in appHeaderButtons" :key="item.key">
-                  <template #trigger>
-                    <n-button quaternary @click="item.onClick">
-                      <n-icon :size="18"><component :is="item.icon" /></n-icon>
-                    </n-button>
-                  </template>
-                  {{ item.title }}
-                </n-tooltip>
-                <template v-if="!isMobile">
-                  <n-divider vertical />
-                  <AccountView
-                    @open-login="handleOpenLoginModal"
-                    @open-cloud-sync="handleOpenCloudSyncModal"
-                  />
-                </template>
+
+              <!-- 网页端：胶囊按钮位于顶栏右侧垂直居中；客户端由下方浮层置于系统按钮正下方 -->
+              <div v-if="!isClient" class="header-actions-inline">
+                <AppTopActions
+                  :theme="theme"
+                  @switch-theme="switchTheme"
+                  @open-import-export="showImportExportModal = true"
+                  @open-login="handleOpenLoginModal"
+                  @open-cloud-sync="handleOpenCloudSyncModal"
+                />
               </div>
             </div>
           </n-layout-header>
-          <n-layout has-sider position="absolute" class="top-14! bottom-14!">
+
+          <!-- Windows 客户端：仿 hqhelper 模式，右上角 0~35px 为系统原生控制按钮，下方 36px 悬浮胶囊按钮组 -->
+          <div v-if="isClient" class="client-top-actions-wrapper">
+            <AppTopActions
+              :theme="theme"
+              @switch-theme="switchTheme"
+              @open-import-export="showImportExportModal = true"
+              @open-login="handleOpenLoginModal"
+              @open-cloud-sync="handleOpenCloudSyncModal"
+            />
+          </div>
+
+          <n-layout has-sider position="absolute" class="app-body-layout">
             <n-layout-sider
               v-if="!isMobile"
               bordered
@@ -215,7 +201,7 @@ watch(isMobile, (mobile) => {
                 <template v-if="!isMobile">
                   LAST UPDATE: {{ AppInfo.lastUpdate.date }} (Patch {{ AppInfo.lastUpdate.patch }})
                 </template>
-                </n-text>
+              </n-text>
               <n-text depth="3" class="text-xs footer-notice">
                 Content contributed by third parties remains the property of their respective owners.
                 FINAL FANTASY XIV-related materials, including but not limited to icons and images, are the property of SQUARE ENIX CO., LTD.
@@ -243,6 +229,7 @@ watch(isMobile, (mobile) => {
           <ProgressImportExportModal v-model:show="showImportExportModal" />
           <LoginModal v-model:show="showLoginModal" :default-tab="loginModalTab" />
           <CloudSyncModal v-model:show="showCloudSyncModal" />
+          <ClientUpdateToast />
         </n-layout>
       </n-message-provider>
     </n-dialog-provider>
@@ -250,6 +237,91 @@ watch(isMobile, (mobile) => {
 </template>
 
 <style scoped>
+.app-layout-header {
+  height: 56px;
+}
+
+.app-body-layout {
+  top: 56px !important;
+  bottom: 56px !important;
+}
+
+.app-header-inner {
+  height: 100%;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+
+.mobile-menu-btn {
+  margin-right: 4px;
+}
+
+.brand-logo {
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.brand-name {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.brand-version {
+  font-size: 12px;
+  color: var(--app-color-text-sub);
+}
+
+.header-actions-inline {
+  display: flex;
+  align-items: center;
+}
+
+/* Windows 客户端：自定义隐藏标题栏，对齐 hqhelper 69px 顶栏 + 右上角 36px 胶囊布局 */
+.env-client .app-layout-header {
+  height: 69px;
+  --app-region: drag;
+  -webkit-app-region: drag;
+}
+
+.env-client .app-body-layout {
+  top: 69px !important;
+}
+
+.env-client .app-header-inner {
+  padding: 0 20px;
+}
+
+.env-client .mobile-menu-btn {
+  --app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
+.client-top-actions-wrapper {
+  position: absolute;
+  top: 36px;
+  right: 20px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  --app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
 :deep(.n-menu-item-group-title) {
   padding-left: 16px !important;
 }

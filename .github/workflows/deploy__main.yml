@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,21 +13,29 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
 
   # =========================
-  # 1. Build
+  # 1. Build Web (GitHub Pages)
   # =========================
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Get version from package.json
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -91,25 +100,22 @@ jobs:
       - name: Zip static files
         run: zip -r page.zip dist
 
-      - name: Get version from package.json
-        id: version
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
+      - name: Set version env
+        run: echo "VERSION=${{ needs.build.outputs.version }}" >> "$GITHUB_ENV"
 
       - name: Get previous tag
         id: prev_tag
         run: |
           PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
-          echo "PREV_TAG=$PREV_TAG" >> $GITHUB_ENV
+          echo "PREV_TAG=$PREV_TAG" >> "$GITHUB_ENV"
 
       - name: Check if release exists
         id: check_release
         run: |
           if gh release view "v${{ env.VERSION }}" > /dev/null 2>&1; then
-            echo "EXISTS=true" >> $GITHUB_ENV
+            echo "EXISTS=true" >> "$GITHUB_ENV"
           else
-            echo "EXISTS=false" >> $GITHUB_ENV
+            echo "EXISTS=false" >> "$GITHUB_ENV"
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -145,3 +151,84 @@ jobs:
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+
+  # =========================
+  # 4. Build & Upload Windows Client (amd64)
+  # =========================
+  build-windows:
+    needs: [build, release]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: client/go.mod
+          cache-dependency-path: client/go.sum
+
+      - name: Install NSIS
+        run: sudo apt-get update && sudo apt-get install -y nsis
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Check updater signing key
+        env:
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+        run: |
+          if [ -z "$MYGO_UPDATER_PRIVATE_KEY" ]; then
+            echo "::warning::未配置 MYGO_UPDATER_PRIVATE_KEY Secret，将仅构建 Windows 安装包，不会生成自动更新签名清单。配置后下次发布将自动启用静默自动更新。"
+          fi
+
+      - name: Build Windows installer & signed update assets
+        working-directory: client
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+        run: go tool mygo build -platform windows/amd64
+
+      - name: Upload Windows assets to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          upload_with_retry() {
+            local attempt=1
+            until gh release upload "v${VERSION}" "$@" --clobber; do
+              if [ "$attempt" -ge 3 ]; then
+                return 1
+              fi
+              attempt=$((attempt + 1))
+              sleep 5
+            done
+          }
+
+          OUT_DIR="client/build/windows-amd64"
+          FILES=()
+          for f in "$OUT_DIR"/*-setup-*.exe "$OUT_DIR"/*.tar.gz "$OUT_DIR"/*.delta; do
+            FILES+=("$f")
+          done
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "未找到任何 Windows 安装包产物" >&2
+            exit 1
+          fi
+          upload_with_retry "${FILES[@]}"
+
+          # 更新清单最后上传，避免客户端读取清单时对应的归档或差分包尚未就绪
+          MANIFESTS=("$OUT_DIR"/update-*.json)
+          if [ "${#MANIFESTS[@]}" -gt 0 ]; then
+            upload_with_retry "${MANIFESTS[@]}"
+          fi

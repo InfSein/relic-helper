@@ -15,6 +15,8 @@ export default defineConfigWithVueTs(
     '**/dist/**',
     '**/docs/**',
     '**/node_modules/**',
+    'client/.mygo/**',
+    'client/build/**',
   ]),
 
   pluginVue.configs['flat/essential'],
