@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { isMyGoClient } from '@/utils/mygo-bridge'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -42,6 +43,12 @@ const router = createRouter({
       path: '/changelog',
       name: 'Changelog',
       component: () => import('@/views/ChangelogView.vue'),
+    },
+    {
+      path: '/download',
+      name: 'ClientDownload',
+      beforeEnter: () => (isMyGoClient() ? '/' : true),
+      component: () => import('@/views/ClientDownloadView.vue'),
     },
     {
       path: '/:pathMatch(.*)*',

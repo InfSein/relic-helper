@@ -18,9 +18,12 @@ import type { LoginModalTab } from './LoginModal.vue'
 interface AccountViewProps {
   /** 是否以移动端抽屉卡片样式展示 */
   mobileCard?: boolean
+  /** 是否以 hqhelper 风格的紧凑圆角胶囊样式展示 */
+  capsule?: boolean
 }
 const props = withDefaults(defineProps<AccountViewProps>(), {
   mobileCard: false,
+  capsule: false,
 })
 
 const emit = defineEmits<{
@@ -144,6 +147,34 @@ const handleLogout = async () => {
   >
     <template #trigger>
       <n-button
+        v-if="props.capsule"
+        round
+        strong
+        secondary
+        size="small"
+        class="header-account-capsule"
+        :aria-label="userLoggedIn ? `账号：${userNickName}` : '登录账号'"
+        @click="handleDesktopTriggerClick"
+      >
+        <template v-if="userLoggedIn">
+          <span class="trigger-content trigger-content--capsule">
+            <n-avatar
+              :size="16"
+              :src="avatarUrl"
+              class="trigger-avatar trigger-avatar--capsule"
+            />
+            <span class="trigger-name">{{ userNickName }}</span>
+          </span>
+        </template>
+        <template v-else>
+          <span class="trigger-content trigger-content--capsule">
+            <n-icon :size="15"><PersonOutlineOutlined /></n-icon>
+            <span class="trigger-name">登录</span>
+          </span>
+        </template>
+      </n-button>
+      <n-button
+        v-else
         quaternary
         class="header-account-trigger"
         :aria-label="userLoggedIn ? `账号：${userNickName}` : '登录账号'"
@@ -248,6 +279,11 @@ const handleLogout = async () => {
   padding-right: 8px;
 }
 
+.header-account-capsule {
+  height: 28px;
+  padding: 0 12px !important;
+}
+
 .trigger-content {
   display: inline-flex;
   align-items: center;
@@ -255,11 +291,19 @@ const handleLogout = async () => {
   line-height: 1;
 }
 
+.trigger-content--capsule {
+  gap: 5px;
+}
+
 .trigger-avatar {
   flex-shrink: 0;
   border-radius: 5px;
   background-color: var(--color-bg-embedded);
   border: 1px solid var(--color-border);
+}
+
+.trigger-avatar--capsule {
+  border-radius: 999px;
 }
 
 .trigger-name {

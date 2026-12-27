@@ -13,7 +13,10 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? `/${PackageJson.name}/` : '/',
+  // 客户端内嵌离线构建时强制使用根路径 '/'，网页部署至 GitHub Pages 时保持仓库子路径
+  base: process.env.MYGO_CLIENT_BUILD === '1'
+    ? '/'
+    : (process.env.GITHUB_ACTIONS ? `/${PackageJson.name}/` : '/'),
   plugins: [
     vue(),
     svgLoader(),

@@ -18,6 +18,15 @@ coverage
 src/components.d.ts
 CHANGELOG_AUTO.md
 
+# MyGo Client build & secrets
+client/build
+client/.mygo
+client/*.key
+client/*.jks
+client/*.keystore
+*.jks
+*.keystore
+
 # Plugins
 private-folder-alias.json
 
